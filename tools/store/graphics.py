@@ -2,7 +2,7 @@
 """Generates the Google Play graphics (icon 512x512, feature graphic 1024x500) for every language.
 
 The artwork mirrors app/src/main/res/drawable/ic_launcher_foreground.xml (white card with a
-barcode on the launcher teal). Output follows the fastlane "supply" layout:
+barcode on the launcher purple). Output follows the fastlane "supply" layout:
 
     store/<lang>/images/icon.png
     store/<lang>/images/featureGraphic.png
@@ -19,8 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 FONT = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
 SS = 4  # supersampling factor for smooth edges
 
-TEAL = (0x00, 0x69, 0x5C)
-DARK = (0x00, 0x4D, 0x40)
+BACKGROUND = (0x5E, 0x35, 0xB1)
+DARK = (0x31, 0x1B, 0x92)
 WHITE = (255, 255, 255)
 
 # Same numbers as the launcher vector (108x108 viewport): card 27..81 x 36..72, bars y 44..64.
@@ -47,17 +47,17 @@ def draw_card(draw, cx, cy, card_width):
 
 def make_icon(path):
     size = 512 * SS
-    image = Image.new("RGB", (size, size), TEAL)
+    image = Image.new("RGB", (size, size), BACKGROUND)
     draw_card(ImageDraw.Draw(image), size / 2, size / 2, size * 0.62)
     image.resize((512, 512), Image.LANCZOS).save(path)
 
 
 def make_feature(path, title):
     width, height = 1024 * SS, 500 * SS
-    image = Image.new("RGB", (width, height), TEAL)
+    image = Image.new("RGB", (width, height), BACKGROUND)
     draw = ImageDraw.Draw(image)
     # Subtle darker band on the right to give the banner some depth.
-    draw.polygon([(width * 0.62, 0), (width, 0), (width, height), (width * 0.50, height)], fill=(0x00, 0x5A, 0x4E))
+    draw.polygon([(width * 0.62, 0), (width, 0), (width, height), (width * 0.50, height)], fill=(0x51, 0x2D, 0xA8))
     draw_card(draw, width * 0.24, height / 2, width * 0.34)
 
     size = 78 * SS

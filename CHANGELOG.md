@@ -6,7 +6,7 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/), verze po
 [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md). Nové změny zapisuj do sekce `[Nezveřejněno]`,
 každou položku na jeden řádek.
 
-## [1.0.0] – 2026-11-21
+## [Nezveřejněno]
 
 ### Přidáno
 - Seznam věrnostních karet s hledáním a řazením přetažením
@@ -14,4 +14,5 @@ každou položku na jeden řádek.
 - Detail karty s velkým kódem, zvětšením a automaticky zvýšeným jasem displeje
 - Volitelné řazení karet podle místa, kde je používáte („Poblíž“); poloha zůstává v zařízení
 - Export a import všech karet a nastavení do souboru
+- Fialová ikona a sladěné barvy aplikace
 - Aplikace v devíti jazycích: čeština, angličtina, slovenština, polština, maďarština, rumunština, němčina, španělština a francouzština
