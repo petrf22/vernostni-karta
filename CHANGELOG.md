@@ -6,6 +6,11 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/), verze po
 [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md). Nové změny zapisuj do sekce `[Nezveřejněno]`,
 každou položku na jeden řádek.
 
+## [1.0.1] – 2026-12-23
+
+### Změněno
+- Technické vydání pro Google Play, funkce jsou stejné jako ve verzi 1.0.0
+
 ## [1.0.0] – 2026-12-23
 
 ### Přidáno
