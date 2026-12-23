@@ -31,7 +31,7 @@ LISTING = {
         "Všechny věrnostní karty na jednom místě. Offline, soukromě, bez reklam.",
         "Nechte hromadu plastových karet doma. Věrnostní karta drží všechny vaše obchodní karty v telefonu a na pokladně ukáže čárový kód.",
         ["Kartu přidáte naskenováním kamerou nebo z obrázku, případně opíšete číslo ručně.",
-         "Velký kontrastní kód se automaticky zvýšeným jasem displeje, aby ho čtečka na pokladně přečetla hned.",
+         "Velký kontrastní kód s automaticky zvýšeným jasem displeje, aby ho čtečka na pokladně přečetla hned.",
          "Hledání v seznamu a řazení karet přetažením.",
          "Poblíž (volitelné, ve výchozím stavu vypnuté): nabídne jako první karty, které používáte poblíž své polohy. Poloha zůstává v zařízení.",
          "Záloha a obnova všeho do souboru (export a import)."],
