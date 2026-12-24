@@ -18,6 +18,8 @@ App / Aplikace: **Loyalty Card / Věrnostní karta** (`io.github.petrf22.vernost
 - **Card use:** the app counts how many times you opened each card and when you last did, so the list
   can be sorted by it. This works without location, stays on your device and is part of an export
   file if you create one.
+- **Country:** when you name a card, the app reads the country of the mobile network from the phone
+  to offer stores common there. It needs no permission and the country is not stored.
 - **Location (optional, off by default):** only if you turn it on in the settings and grant the
   permission, the app remembers where (approximate coordinates) and when you showed a card, and
   uses this to list the cards you use near your current position first. It is read through the
@@ -46,6 +48,8 @@ Questions or concerns: please open an issue at https://github.com/petrf22/vernos
 - **Používání karet:** aplikace počítá, kolikrát jste kterou kartu otevřeli a kdy naposledy, aby podle
   toho šel seznam seřadit. Funguje to i bez polohy, údaje zůstávají ve vašem zařízení a jsou
   součástí exportního souboru, pokud ho vytvoříte.
+- **Země:** při zadávání názvu karty si aplikace z telefonu přečte zemi mobilní sítě, aby nabídla
+  obchody, které jsou v ní běžné. Nepotřebuje k tomu žádné oprávnění a zemi neukládá.
 - **Poloha (volitelná, ve výchozím stavu vypnutá):** jen když ji zapnete v nastavení a udělíte
   oprávnění, aplikace si pamatuje, kde (přibližné souřadnice) a kdy jste kartu zobrazili, a podle
   toho řadí na začátek karty, které používáte poblíž své aktuální polohy. Čte se přes systémovou
