@@ -41,9 +41,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.petrf22.vernostnikarta.PendingShare
 import io.github.petrf22.vernostnikarta.R
 import io.github.petrf22.vernostnikarta.backup.BackupCodec
+import io.github.petrf22.vernostnikarta.share.PendingShare
 import io.github.petrf22.vernostnikarta.share.ShareCard
 import io.github.petrf22.vernostnikarta.share.ShareCodec
 import io.github.petrf22.vernostnikarta.share.ShareMerge
@@ -53,15 +53,15 @@ import kotlinx.coroutines.launch
 
 /**
  * Preview of cards from somebody else; nothing is stored until the user confirms.
- * @param code a scanned share code; empty = the file waiting in AppContainer.pendingShare
+ * @param code a scanned share code, or empty
+ * @param fileId a file in AppContainer.pendingShares, used when there is no code
  */
 @Composable
-fun ReceiveScreen(code: String, onBack: () -> Unit, onAdded: () -> Unit) {
+fun ReceiveScreen(code: String, fileId: String, onBack: () -> Unit, onAdded: () -> Unit) {
     val container = appContainer()
     val existing by container.repository.cards.collectAsStateWithLifecycle(initialValue = null)
-    val file by container.pendingShare.collectAsStateWithLifecycle()
-    val pending = remember(code, file) {
-        if (code.isEmpty()) file else PendingShare(runCatching { ShareCodec.decodeQr(code) }.getOrNull())
+    val pending = remember(code, fileId) {
+        if (code.isEmpty()) container.pendingShares[fileId] else PendingShare(runCatching { ShareCodec.decodeQr(code) }.getOrNull())
     }
     // The system killed the app in the meantime and the file is gone.
     LaunchedEffect(pending) { if (pending == null) onBack() }

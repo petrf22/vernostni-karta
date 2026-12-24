@@ -81,6 +81,7 @@
     <string name="share_send_file">Odoslať súbor</string>
     <string name="share_qr_hint">Alebo tento kód naskenujte druhým telefónom: v tejto aplikácii na ňom klepnite na +.</string>
     <string name="share_qr_too_big">Karty sa nezmestia do QR kódu. Odošlite súbor alebo vyberte menej kariet.</string>
+    <string name="share_refused">Tieto karty sa nedajú zdieľať, pretože majú prázdny alebo príliš dlhý názov, číslo alebo poznámku: %1$s</string>
     <string name="share_failed">Karty sa nepodarilo zdieľať</string>
     <string name="receive_title">Prijaté karty</string>
     <string name="receive_have">Už máte</string>

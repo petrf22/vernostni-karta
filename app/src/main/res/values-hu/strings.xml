@@ -81,6 +81,7 @@
     <string name="share_send_file">Fájl küldése</string>
     <string name="share_qr_hint">Vagy olvassa be ezt a kódot a másik telefonnal: ott ebben az alkalmazásban koppintson a + gombra.</string>
     <string name="share_qr_too_big">A kártyák nem férnek el egy QR-kódban. Küldje el a fájlt, vagy jelöljön ki kevesebb kártyát.</string>
+    <string name="share_refused">Ezek a kártyák nem oszthatók meg, mert a nevük, a számuk vagy a megjegyzésük üres vagy túl hosszú: %1$s</string>
     <string name="share_failed">A kártyákat nem sikerült megosztani</string>
     <string name="receive_title">Kapott kártyák</string>
     <string name="receive_have">Már megvan</string>

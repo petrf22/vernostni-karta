@@ -346,6 +346,16 @@ STRINGS = {
         "Die Karten passen nicht in einen QR-Code. Senden Sie die Datei oder wählen Sie weniger Karten aus.",
         "Las tarjetas no caben en un código QR. Envía el archivo o selecciona menos tarjetas.",
         "Les cartes ne tiennent pas dans un QR code. Envoyez le fichier ou sélectionnez moins de cartes."],
+    "share_refused": [
+        "These cards cannot be shared, their name, number or note is empty or too long: %1$s",
+        "Tyto karty nejde sdílet, protože mají prázdný nebo příliš dlouhý název, číslo nebo poznámku: %1$s",
+        "Tieto karty sa nedajú zdieľať, pretože majú prázdny alebo príliš dlhý názov, číslo alebo poznámku: %1$s",
+        "Tych kart nie można udostępnić, ponieważ ich nazwa, numer lub notatka są puste albo zbyt długie: %1$s",
+        "Ezek a kártyák nem oszthatók meg, mert a nevük, a számuk vagy a megjegyzésük üres vagy túl hosszú: %1$s",
+        "Aceste carduri nu pot fi distribuite, deoarece numele, numărul sau notița este goală sau prea lungă: %1$s",
+        "Diese Karten können nicht geteilt werden, weil Name, Nummer oder Notiz leer oder zu lang ist: %1$s",
+        "Estas tarjetas no se pueden compartir porque su nombre, número o nota está vacío o es demasiado largo: %1$s",
+        "Ces cartes ne peuvent pas être partagées, car leur nom, leur numéro ou leur note est vide ou trop long : %1$s"],
     "share_failed": [
         "The cards could not be shared",
         "Karty se nepodařilo sdílet",

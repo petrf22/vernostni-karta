@@ -81,6 +81,7 @@
     <string name="share_send_file">Trimite fișierul</string>
     <string name="share_qr_hint">Sau scanează acest cod cu celălalt telefon: în această aplicație, atinge + pe el.</string>
     <string name="share_qr_too_big">Cardurile nu încap într-un cod QR. Trimite fișierul sau selectează mai puține carduri.</string>
+    <string name="share_refused">Aceste carduri nu pot fi distribuite, deoarece numele, numărul sau notița este goală sau prea lungă: %1$s</string>
     <string name="share_failed">Cardurile nu au putut fi distribuite</string>
     <string name="receive_title">Carduri primite</string>
     <string name="receive_have">Îl ai deja</string>

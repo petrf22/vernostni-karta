@@ -68,7 +68,7 @@ object ShareCodec {
     private const val MAX_INFLATED_BYTES = 1024 * 1024
 
     /** A row that does not fit into SQLite's cursor window could never be read back. */
-    private const val MAX_FIELD_LENGTH = 10_000
+    const val MAX_FIELD_LENGTH = 10_000
 
     private const val QR_PREFIX = "VKARTA$VERSION:"
     private val ANY_QR_PREFIX = Regex("^VKARTA\\d+:")
@@ -82,8 +82,17 @@ object ShareCodec {
     private val qrSerializer: KSerializer<List<QrCard>> =
         kotlinx.serialization.builtins.ListSerializer(QrCard.serializer())
 
-    fun encodeFile(cards: List<ShareCard>): String =
-        fileJson.encodeToString(ShareFile.serializer(), ShareFile(FORMAT, VERSION, cards))
+    /** Whether the recipient accepts the card. The sender asks first, so that no card gets lost silently. */
+    fun isShareable(card: ShareCard): Boolean = card.name.isNotBlank() && card.code.isNotBlank() &&
+        listOf(card.uuid, card.name, card.note, card.code).all { it.length <= MAX_FIELD_LENGTH }
+
+    /** @throws BackupException when the recipient would refuse the file or some of its cards */
+    fun encodeFile(cards: List<ShareCard>): String {
+        if (!cards.all(::isShareable)) throw BackupException("Some cards cannot be shared")
+        val text = fileJson.encodeToString(ShareFile.serializer(), ShareFile(FORMAT, VERSION, cards))
+        if (text.toByteArray().size > MAX_FILE_BYTES) throw BackupException("Too many cards")
+        return text
+    }
 
     /**
      * Reads a shared file, or just the cards of a complete backup.
@@ -107,16 +116,21 @@ object ShareCodec {
 
     /**
      * Compressed JSON in Base45, whose alphabet QR stores most compactly.
-     * @return null when the cards do not fit into one code
+     * @return null when the cards do not fit into one code or the recipient would refuse some of them
      */
     fun encodeQr(cards: List<ShareCard>): String? {
+        if (!cards.all(::isShareable)) return null
         val short = cards.map { QrCard(it.name, it.code, it.barcodeFormat, it.color.removePrefix("#"), it.note) }
         val json = qrJson.encodeToString(qrSerializer, short)
         return (QR_PREFIX + Base45.encode(deflate(json.toByteArray()))).takeIf { it.length <= MAX_QR_LENGTH }
     }
 
-    /** True also for codes of newer versions, which [decodeQr] then refuses. */
-    fun isShareCode(text: String): Boolean = ANY_QR_PREFIX.containsMatchIn(text)
+    /**
+     * True also for codes of newer versions, which [decodeQr] then refuses.
+     * @param format name of a [CodeFormat]; the same text in e.g. Code 128 is an ordinary card
+     */
+    fun isShareCode(text: String, format: String): Boolean =
+        format == CodeFormat.QR_CODE.name && ANY_QR_PREFIX.containsMatchIn(text)
 
     /** @throws BackupException when the text is not a code made by [encodeQr] */
     fun decodeQr(text: String): IncomingCards {
@@ -143,8 +157,7 @@ object ShareCodec {
 
     /** The input comes from outside: drops cards that could not be shown or stored. */
     private fun usable(cards: List<ShareCard>): List<ShareCard> = cards
-        .filter { it.name.isNotBlank() && it.code.isNotBlank() }
-        .filter { card -> listOf(card.uuid, card.name, card.note, card.code).all { it.length <= MAX_FIELD_LENGTH } }
+        .filter(::isShareable)
         .map { it.copy(barcodeFormat = (CodeFormat.fromName(it.barcodeFormat) ?: CodeFormat.QR_CODE).name) }
         .ifEmpty { throw BackupException("No cards") }
 

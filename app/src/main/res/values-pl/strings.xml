@@ -81,6 +81,7 @@
     <string name="share_send_file">Wyślij plik</string>
     <string name="share_qr_hint">Albo zeskanuj ten kod drugim telefonem: w tej aplikacji dotknij na nim +.</string>
     <string name="share_qr_too_big">Karty nie mieszczą się w kodzie QR. Wyślij plik albo wybierz mniej kart.</string>
+    <string name="share_refused">Tych kart nie można udostępnić, ponieważ ich nazwa, numer lub notatka są puste albo zbyt długie: %1$s</string>
     <string name="share_failed">Nie udało się udostępnić kart</string>
     <string name="receive_title">Otrzymane karty</string>
     <string name="receive_have">Już masz</string>

@@ -3,11 +3,13 @@ package io.github.petrf22.vernostnikarta.ui
 import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.petrf22.vernostnikarta.share.PendingShareOwner
 import io.github.petrf22.vernostnikarta.share.ShareCodec
 import io.github.petrf22.vernostnikarta.ui.detail.DetailScreen
 import io.github.petrf22.vernostnikarta.ui.edit.EditScreen
@@ -24,15 +26,17 @@ object Routes {
     const val DETAIL = "detail/{id}"
     const val EDIT = "edit/{id}?code={code}&format={format}"
     const val SHARE = "share/{ids}"
-    const val RECEIVE = "receive?code={code}"
+    const val RECEIVE = "receive?code={code}&file={file}"
 
     fun detail(id: Long) = "detail/$id"
     fun edit(id: Long, code: String = "", format: String = "") =
         "edit/$id?code=${Uri.encode(code)}&format=${Uri.encode(format)}"
     fun share(ids: Collection<Long>) = "share/${ids.joinToString(",")}"
 
-    /** @param code a scanned share code; empty = the file waiting in AppContainer.pendingShare */
-    fun receive(code: String = "") = "receive?code=${Uri.encode(code)}"
+    fun receiveCode(code: String) = "receive?code=${Uri.encode(code)}"
+
+    /** @param id of a file in AppContainer.pendingShares */
+    fun receiveFile(id: String) = "receive?file=${Uri.encode(id)}"
 }
 
 /**
@@ -62,7 +66,11 @@ fun AppNavigation(requestedRoute: String? = null, onRouteConsumed: () -> Unit = 
             ScanScreen(
                 onBack = { navController.popBackStack() },
                 onResult = { code, format ->
-                    val route = if (ShareCodec.isShareCode(code)) Routes.receive(code) else Routes.edit(0, code, format)
+                    val route = if (ShareCodec.isShareCode(code, format)) {
+                        Routes.receiveCode(code)
+                    } else {
+                        Routes.edit(0, code, format)
+                    }
                     navController.navigate(route) {
                         popUpTo(Routes.SCAN) { inclusive = true }
                     }
@@ -106,7 +114,7 @@ fun AppNavigation(requestedRoute: String? = null, onRouteConsumed: () -> Unit = 
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 onBack = { navController.popBackStack() },
-                onReceive = { navController.navigate(Routes.receive()) },
+                onReceive = { navController.navigate(Routes.receiveFile(it)) },
             )
         }
         composable(
@@ -120,10 +128,17 @@ fun AppNavigation(requestedRoute: String? = null, onRouteConsumed: () -> Unit = 
         }
         composable(
             route = Routes.RECEIVE,
-            arguments = listOf(navArgument("code") { type = NavType.StringType; defaultValue = "" }),
+            arguments = listOf(
+                navArgument("code") { type = NavType.StringType; defaultValue = "" },
+                navArgument("file") { type = NavType.StringType; defaultValue = "" },
+            ),
         ) { entry ->
+            val fileId = entry.arguments?.getString("file").orEmpty()
+            val shares = appContainer().pendingShares
+            LaunchedEffect(fileId) { ViewModelProvider(entry)[PendingShareOwner::class.java].own(shares, fileId) }
             ReceiveScreen(
                 code = entry.arguments?.getString("code").orEmpty(),
+                fileId = fileId,
                 onBack = { navController.popBackStack() },
                 onAdded = { navController.popBackStack(Routes.LIST, inclusive = false) },
             )

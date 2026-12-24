@@ -15,19 +15,27 @@ import io.github.petrf22.vernostnikarta.ui.AppNavigation
 import io.github.petrf22.vernostnikarta.ui.Routes
 import io.github.petrf22.vernostnikarta.ui.theme.AppTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     /** A screen to jump to: a received file, or ADB in debug builds. */
     private var requestedRoute by mutableStateOf<String?>(null)
+    private var fileJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // A recreated activity gets the same intent again. The file is read again only when the
+        // previous instance did not finish; otherwise its preview is already open (or was closed).
+        if (savedInstanceState == null) {
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) acceptFile(intent)
+        } else {
+            requestedRoute = savedInstanceState.getString(STATE_ROUTE)
+            if (savedInstanceState.getBoolean(STATE_READING_FILE)) acceptFile(intent)
+        }
         acceptDebugRoute(intent)
-        // A recreated activity gets the same intent again, but the user has already dealt with the file.
-        if (savedInstanceState == null) acceptFile(intent)
         setContent {
             AppTheme {
                 AppNavigation(requestedRoute = requestedRoute, onRouteConsumed = { requestedRoute = null })
@@ -43,14 +51,19 @@ class MainActivity : ComponentActivity() {
         acceptFile(intent)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_ROUTE, requestedRoute)
+        outState.putBoolean(STATE_READING_FILE, fileJob?.isActive == true)
+    }
+
     /** Reads the file right away: the permission to its URI does not outlive this activity. */
     private fun acceptFile(intent: Intent) {
         if (!ShareReader.accepts(intent)) return
-        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        lifecycleScope.launch {
+        fileJob?.cancel()
+        fileJob = lifecycleScope.launch {
             val incoming = withContext(Dispatchers.IO) { ShareReader.read(applicationContext, intent) }
-            (application as App).container.pendingShare.value = PendingShare(incoming)
-            requestedRoute = Routes.receive()
+            requestedRoute = Routes.receiveFile((application as App).container.pendingShares.add(incoming))
         }
     }
 
@@ -68,5 +81,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val EXTRA_ROUTE = "route"
+        const val STATE_ROUTE = "requestedRoute"
+        const val STATE_READING_FILE = "readingFile"
     }
 }
