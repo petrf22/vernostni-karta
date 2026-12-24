@@ -1,6 +1,6 @@
 # Privacy Policy / Zásady ochrany soukromí
 
-*Last updated / Poslední aktualizace: 2026-11-20*
+*Last updated / Poslední aktualizace: 2026-12-24*
 
 App / Aplikace: **Loyalty Card / Věrnostní karta** (`io.github.petrf22.vernostnikarta`)
 
@@ -15,6 +15,9 @@ App / Aplikace: **Loyalty Card / Věrnostní karta** (`io.github.petrf22.vernost
 - Your cards (names, numbers, codes, notes) are stored only in the app's private storage on your
   device. Cloud backup and device-to-device transfer of app data are disabled.
 - **Camera:** used only to scan a barcode. Images are processed on the device and not stored.
+- **Card use:** the app counts how many times you opened each card and when you last did, so the list
+  can be sorted by it. This works without location, stays on your device and is part of an export
+  file if you create one.
 - **Location (optional, off by default):** only if you turn it on in the settings and grant the
   permission, the app remembers where (approximate coordinates) and when you showed a card, and
   uses this to list the cards you use near your current position first. It is read through the
@@ -40,6 +43,9 @@ Questions or concerns: please open an issue at https://github.com/petrf22/vernos
   vašem zařízení. Zálohování do cloudu i přenos dat mezi zařízeními jsou vypnuté.
 - **Fotoaparát:** slouží jen ke skenování čárového kódu. Obraz se zpracovává v zařízení a
   neukládá se.
+- **Používání karet:** aplikace počítá, kolikrát jste kterou kartu otevřeli a kdy naposledy, aby podle
+  toho šel seznam seřadit. Funguje to i bez polohy, údaje zůstávají ve vašem zařízení a jsou
+  součástí exportního souboru, pokud ho vytvoříte.
 - **Poloha (volitelná, ve výchozím stavu vypnutá):** jen když ji zapnete v nastavení a udělíte
   oprávnění, aplikace si pamatuje, kde (přibližné souřadnice) a kdy jste kartu zobrazili, a podle
   toho řadí na začátek karty, které používáte poblíž své aktuální polohy. Čte se přes systémovou

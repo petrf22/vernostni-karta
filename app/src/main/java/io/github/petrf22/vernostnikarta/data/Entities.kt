@@ -1,5 +1,6 @@
 package io.github.petrf22.vernostnikarta.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -19,6 +20,10 @@ data class CardEntity(
     val color: Int,
     val position: Int = 0,
     val createdAt: Long = 0,
+    /** How many times the card was opened; unlike [UsageEntity] it does not depend on location. */
+    @ColumnInfo(defaultValue = "0") val viewCount: Int = 0,
+    /** When the card was last opened (epoch millis), 0 = never. */
+    @ColumnInfo(defaultValue = "0") val lastViewedAt: Long = 0,
 )
 
 /** One place where a card was shown. Only stored when the user enabled location. */

@@ -35,6 +35,9 @@ interface CardDao {
     @Query("UPDATE cards SET position = :position WHERE id = :id")
     suspend fun setPosition(id: Long, position: Int)
 
+    @Query("UPDATE cards SET viewCount = viewCount + 1, lastViewedAt = :timestamp WHERE id = :id")
+    suspend fun recordView(id: Long, timestamp: Long)
+
     @Query("DELETE FROM cards WHERE id = :id")
     suspend fun deleteCard(id: Long)
 
