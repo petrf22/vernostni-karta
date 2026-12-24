@@ -32,9 +32,13 @@ class AppContainer(context: Context) {
     val location = LocationProvider(context)
     val backup = BackupManager(repository, settings)
 
-    /** Remembers that the card was shown here — only if the user turned this on and location is available. */
+    /**
+     * Counts that the card was shown and, only if the user turned this on and location is available,
+     * remembers where.
+     */
     fun recordUsage(cardId: Long) {
         appScope.launch {
+            repository.recordView(cardId, System.currentTimeMillis())
             if (!settings.locationEnabled.first()) return@launch
             val here = location.current() ?: return@launch
             repository.addUsage(cardId, here.latitude, here.longitude, System.currentTimeMillis())

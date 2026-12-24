@@ -39,6 +39,8 @@ class CardRepository(private val db: AppDatabase) {
         ids.forEachIndexed { index, id -> dao.setPosition(id, index) }
     }
 
+    suspend fun recordView(cardId: Long, timestamp: Long) = dao.recordView(cardId, timestamp)
+
     suspend fun addUsage(cardId: Long, latitude: Double, longitude: Double, timestamp: Long) =
         db.withTransaction {
             if (dao.getCard(cardId) == null) return@withTransaction
@@ -60,6 +62,8 @@ class CardRepository(private val db: AppDatabase) {
                 color = BackupCodec.colorToHex(card.color),
                 position = card.position,
                 createdAt = card.createdAt,
+                viewCount = card.viewCount,
+                lastViewedAt = card.lastViewedAt,
                 usages = usages[card.id].orEmpty().map { BackupUsage(it.latitude, it.longitude, it.timestamp) },
             )
         }
@@ -79,10 +83,21 @@ class CardRepository(private val db: AppDatabase) {
         for (item in cards.sortedBy { it.position }) {
             val format = (CodeFormat.fromName(item.barcodeFormat) ?: CodeFormat.QR_CODE).name
             val color = BackupCodec.hexToColor(item.color) ?: DEFAULT_CARD_COLOR
+            // Older files have no counters; the remembered places are the best estimate.
+            val viewCount = maxOf(item.viewCount, item.usages.size)
+            val lastViewedAt = maxOf(item.lastViewedAt, item.usages.maxOfOrNull { it.timestamp } ?: 0)
             val existing = if (item.uuid.isBlank()) null else dao.getCardByUuid(item.uuid)
             val cardId = if (existing != null) {
                 dao.updateCard(
-                    existing.copy(name = item.name, note = item.note, code = item.code, format = format, color = color),
+                    existing.copy(
+                        name = item.name,
+                        note = item.note,
+                        code = item.code,
+                        format = format,
+                        color = color,
+                        viewCount = maxOf(existing.viewCount, viewCount),
+                        lastViewedAt = maxOf(existing.lastViewedAt, lastViewedAt),
+                    ),
                 )
                 existing.id
             } else {
@@ -96,6 +111,8 @@ class CardRepository(private val db: AppDatabase) {
                         color = color,
                         position = nextPosition++,
                         createdAt = item.createdAt,
+                        viewCount = viewCount,
+                        lastViewedAt = lastViewedAt,
                     ),
                 )
             }

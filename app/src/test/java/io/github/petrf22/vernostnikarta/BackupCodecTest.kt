@@ -16,7 +16,9 @@ class BackupCodecTest {
         format = BackupCodec.FORMAT,
         version = BackupCodec.VERSION,
         exportedAt = 1_700_000_000_000,
-        settings = BackupSettings(locationEnabled = true, maxBrightness = false),
+        settings = BackupSettings(
+            locationEnabled = true, maxBrightness = false,
+        ),
         cards = listOf(
             BackupCard(
                 uuid = "a-1",
@@ -27,6 +29,8 @@ class BackupCodecTest {
                 color = "#008C45",
                 position = 3,
                 createdAt = 42,
+                viewCount = 7,
+                lastViewedAt = 1_699_500_000_000,
                 usages = listOf(BackupUsage(49.1951, 16.6068, 1_699_000_000_000)),
             ),
         ),
@@ -55,6 +59,7 @@ class BackupCodecTest {
         assertEquals("Lidl", backup.cards[0].name)
         assertEquals("", backup.cards[0].note)
         assertEquals(BackupSettings(), backup.settings)
+        assertEquals(0, backup.cards[0].viewCount)
     }
 
     @Test

@@ -34,6 +34,8 @@ data class BackupCard(
     val color: String = "",
     val position: Int = 0,
     val createdAt: Long = 0,
+    val viewCount: Int = 0,
+    val lastViewedAt: Long = 0,
     val usages: List<BackupUsage> = emptyList(),
 )
 
