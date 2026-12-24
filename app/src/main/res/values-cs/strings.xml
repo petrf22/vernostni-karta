@@ -73,10 +73,26 @@
     <string name="export_done">Export uložen</string>
     <string name="export_failed">Export se nezdařil</string>
     <string name="import_failed">Soubor se nepodařilo importovat</string>
+    <string name="share">Sdílet</string>
+    <string name="select_all">Vybrat vše</string>
+    <string name="selected_count">Vybráno: %1$d</string>
+    <string name="share_title">Sdílet karty</string>
+    <string name="share_notes">Přidat poznámky</string>
+    <string name="share_send_file">Odeslat soubor</string>
+    <string name="share_qr_hint">Nebo tento kód naskenujte druhým telefonem: v této aplikaci na něm klepněte na +.</string>
+    <string name="share_qr_too_big">Karty se nevejdou do QR kódu. Odešlete soubor, nebo vyberte méně karet.</string>
+    <string name="share_failed">Karty se nepodařilo sdílet</string>
+    <string name="receive_title">Přijaté karty</string>
+    <string name="receive_have">Už máte</string>
+    <string name="receive_add">Přidat</string>
+    <string name="receive_nothing_new">Všechny karty už máte</string>
+    <string name="receive_failed">Karty se nepodařilo uložit</string>
+    <string name="receive_invalid">Nepodařilo se načíst žádné karty. Odesílatel může mít novější verzi aplikace.</string>
+    <string name="receive_from_backup">Tento soubor je úplná záloha. Zde se přidají jen karty; vše obnovíte v nastavení volbou Import.</string>
     <string name="about_version">Verze %1$s</string>
     <string name="about_license">Licence: GNU GPL v3.0</string>
     <string name="about_source">Zdrojový kód: github.com/petrf22/vernostni-karta</string>
-    <string name="about_privacy">Tato aplikace nemá přístup k internetu. Vaše data zůstávají v tomto zařízení a opustí ho jen tehdy, když je sami exportujete.</string>
+    <string name="about_privacy">Tato aplikace nemá přístup k internetu. Vaše data zůstávají v tomto zařízení a opustí ho jen tehdy, když je sami exportujete nebo sdílíte.</string>
     <plurals name="locations_count">
         <item quantity="one">%d uložené místo</item>
         <item quantity="few">%d uložená místa</item>
@@ -88,6 +104,12 @@
         <item quantity="few">Soubor obsahuje %d karty.</item>
         <item quantity="many">Soubor obsahuje %d karty.</item>
         <item quantity="other">Soubor obsahuje %d karet.</item>
+    </plurals>
+    <plurals name="receive_done">
+        <item quantity="one">Přidána %d karta</item>
+        <item quantity="few">Přidány %d karty</item>
+        <item quantity="many">Přidáno %d karty</item>
+        <item quantity="other">Přidáno %d karet</item>
     </plurals>
     <plurals name="import_done">
         <item quantity="one">Importována %d karta</item>

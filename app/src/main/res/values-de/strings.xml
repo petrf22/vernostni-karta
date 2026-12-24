@@ -73,10 +73,26 @@
     <string name="export_done">Export gespeichert</string>
     <string name="export_failed">Export fehlgeschlagen</string>
     <string name="import_failed">Die Datei konnte nicht importiert werden</string>
+    <string name="share">Teilen</string>
+    <string name="select_all">Alle auswählen</string>
+    <string name="selected_count">Ausgewählt: %1$d</string>
+    <string name="share_title">Karten teilen</string>
+    <string name="share_notes">Notizen mitsenden</string>
+    <string name="share_send_file">Datei senden</string>
+    <string name="share_qr_hint">Oder scannen Sie diesen Code mit dem anderen Telefon: Tippen Sie dort in dieser App auf +.</string>
+    <string name="share_qr_too_big">Die Karten passen nicht in einen QR-Code. Senden Sie die Datei oder wählen Sie weniger Karten aus.</string>
+    <string name="share_failed">Die Karten konnten nicht geteilt werden</string>
+    <string name="receive_title">Empfangene Karten</string>
+    <string name="receive_have">Bereits vorhanden</string>
+    <string name="receive_add">Hinzufügen</string>
+    <string name="receive_nothing_new">Sie haben bereits alle Karten</string>
+    <string name="receive_failed">Die Karten konnten nicht gespeichert werden</string>
+    <string name="receive_invalid">Es konnten keine Karten gelesen werden. Möglicherweise verwendet der Absender eine neuere Version der App.</string>
+    <string name="receive_from_backup">Diese Datei ist eine vollständige Sicherung. Hier werden nur die Karten hinzugefügt; alles stellen Sie in den Einstellungen über „Importieren“ wieder her.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_license">Lizenz: GNU GPL v3.0</string>
     <string name="about_source">Quellcode: github.com/petrf22/vernostni-karta</string>
-    <string name="about_privacy">Diese App hat keinen Internetzugriff. Ihre Daten bleiben auf diesem Gerät und verlassen es nur, wenn Sie sie selbst exportieren.</string>
+    <string name="about_privacy">Diese App hat keinen Internetzugriff. Ihre Daten bleiben auf diesem Gerät und verlassen es nur, wenn Sie sie selbst exportieren oder teilen.</string>
     <plurals name="locations_count">
         <item quantity="one">%d gespeicherter Ort</item>
         <item quantity="other">%d gespeicherte Orte</item>
@@ -84,6 +100,10 @@
     <plurals name="import_file_cards">
         <item quantity="one">Die Datei enthält %d Karte.</item>
         <item quantity="other">Die Datei enthält %d Karten.</item>
+    </plurals>
+    <plurals name="receive_done">
+        <item quantity="one">%d Karte hinzugefügt</item>
+        <item quantity="other">%d Karten hinzugefügt</item>
     </plurals>
     <plurals name="import_done">
         <item quantity="one">%d Karte importiert</item>

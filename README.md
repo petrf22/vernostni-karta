@@ -20,6 +20,8 @@ ho ukážete na displeji. **Aplikace nemá přístup k internetu a nikam neodes�
 - **Karty poblíž** – pokud to povolíte, aplikace si při zobrazení karty zapamatuje místo a příště
   vám tam kartu nabídne nahoře v seznamu. Poloha se ukládá jen v telefonu a historii lze smazat.
 - **Export a import** všech karet, míst a nastavení do jednoho souboru JSON – pro přenos na jiný telefon.
+- **Sdílení karet** – jednu nebo více vybraných karet pošlete jako soubor přes libovolnou aplikaci, nebo je
+  druhý telefon naskenuje z QR kódu. Příjemce před uložením vidí náhled a karty, které už má, se přeskočí.
 - **Jazyky:** čeština, slovenština, polština, maďarština, rumunština, němčina, španělština,
   francouzština a angličtina.
 
@@ -29,7 +31,7 @@ ho ukážete na displeji. **Aplikace nemá přístup k internetu a nikam neodes�
   technické omezení: bez něj Android aplikaci žádné síťové spojení nedovolí. Sestavení navíc selže,
   kdyby si toto oprávnění vyžádala některá knihovna (úloha `checkDebugNoNetworkPermission`).
 - Žádné reklamy, analytika, Google Play Services ani Firebase. Kódy čte knihovna ZXing přímo v telefonu.
-- Automatické zálohování do cloudu je vypnuté. Data opustí telefon jen tehdy, když je sami exportujete.
+- Automatické zálohování do cloudu je vypnuté. Data opustí telefon jen tehdy, když je sami exportujete nebo sdílíte.
 - Oprávnění: **fotoaparát** (skenování) a volitelně **poloha** (karty poblíž; bere se ze systémové
   služby určování polohy).
 
@@ -67,6 +69,7 @@ screen at the checkout. **The app has no internet access and never sends any dat
 - Cards look like cards: rounded corners, store color, name and note; full brightness while shown.
 - Optional “nearby” suggestions: the place where a card was shown is remembered on the device only.
 - Export / import of all cards and settings as a single JSON file.
+- Share one or more cards as a file (through any app) or a QR code; places and usage are never included.
 - No `INTERNET` permission (enforced by the build), no ads, no analytics, no Google Play Services,
   no cloud backup.
 - Languages: English, Czech, Slovak, Polish, Hungarian, Romanian, German, Spanish, French.

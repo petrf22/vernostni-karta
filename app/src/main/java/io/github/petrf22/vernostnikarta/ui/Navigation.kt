@@ -8,11 +8,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.petrf22.vernostnikarta.share.ShareCodec
 import io.github.petrf22.vernostnikarta.ui.detail.DetailScreen
 import io.github.petrf22.vernostnikarta.ui.edit.EditScreen
 import io.github.petrf22.vernostnikarta.ui.list.CardListScreen
 import io.github.petrf22.vernostnikarta.ui.scan.ScanScreen
 import io.github.petrf22.vernostnikarta.ui.settings.SettingsScreen
+import io.github.petrf22.vernostnikarta.ui.share.ReceiveScreen
+import io.github.petrf22.vernostnikarta.ui.share.ShareScreen
 
 object Routes {
     const val LIST = "list"
@@ -20,23 +23,29 @@ object Routes {
     const val SETTINGS = "settings"
     const val DETAIL = "detail/{id}"
     const val EDIT = "edit/{id}?code={code}&format={format}"
+    const val SHARE = "share/{ids}"
+    const val RECEIVE = "receive?code={code}"
 
     fun detail(id: Long) = "detail/$id"
     fun edit(id: Long, code: String = "", format: String = "") =
         "edit/$id?code=${Uri.encode(code)}&format=${Uri.encode(format)}"
+    fun share(ids: Collection<Long>) = "share/${ids.joinToString(",")}"
+
+    /** @param code a scanned share code; empty = the file waiting in AppContainer.pendingShare */
+    fun receive(code: String = "") = "receive?code=${Uri.encode(code)}"
 }
 
 /**
- * @param debugRoute a route to jump to, sent over ADB in debug builds (see MainActivity)
+ * @param requestedRoute a route to jump to: a received file, or ADB in debug builds (see MainActivity)
  */
 @Composable
-fun AppNavigation(debugRoute: String? = null, onDebugRouteConsumed: () -> Unit = {}) {
+fun AppNavigation(requestedRoute: String? = null, onRouteConsumed: () -> Unit = {}) {
     val navController = rememberNavController()
 
-    LaunchedEffect(debugRoute) {
-        if (debugRoute != null) {
-            runCatching { navController.navigate(debugRoute) }
-            onDebugRouteConsumed()
+    LaunchedEffect(requestedRoute) {
+        if (requestedRoute != null) {
+            runCatching { navController.navigate(requestedRoute) { launchSingleTop = true } }
+            onRouteConsumed()
         }
     }
 
@@ -45,6 +54,7 @@ fun AppNavigation(debugRoute: String? = null, onDebugRouteConsumed: () -> Unit =
             CardListScreen(
                 onAdd = { navController.navigate(Routes.SCAN) },
                 onOpen = { navController.navigate(Routes.detail(it)) },
+                onShare = { navController.navigate(Routes.share(it)) },
                 onSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }
@@ -52,7 +62,8 @@ fun AppNavigation(debugRoute: String? = null, onDebugRouteConsumed: () -> Unit =
             ScanScreen(
                 onBack = { navController.popBackStack() },
                 onResult = { code, format ->
-                    navController.navigate(Routes.edit(0, code, format)) {
+                    val route = if (ShareCodec.isShareCode(code)) Routes.receive(code) else Routes.edit(0, code, format)
+                    navController.navigate(route) {
                         popUpTo(Routes.SCAN) { inclusive = true }
                     }
                 },
@@ -89,10 +100,33 @@ fun AppNavigation(debugRoute: String? = null, onDebugRouteConsumed: () -> Unit =
                 cardId = id,
                 onBack = { navController.popBackStack() },
                 onEdit = { navController.navigate(Routes.edit(id)) },
+                onShare = { navController.navigate(Routes.share(listOf(id))) },
             )
         }
         composable(Routes.SETTINGS) {
-            SettingsScreen(onBack = { navController.popBackStack() })
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onReceive = { navController.navigate(Routes.receive()) },
+            )
+        }
+        composable(
+            route = Routes.SHARE,
+            arguments = listOf(navArgument("ids") { type = NavType.StringType }),
+        ) { entry ->
+            ShareScreen(
+                cardIds = entry.arguments?.getString("ids").orEmpty().split(',').mapNotNull { it.toLongOrNull() }.toSet(),
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable(
+            route = Routes.RECEIVE,
+            arguments = listOf(navArgument("code") { type = NavType.StringType; defaultValue = "" }),
+        ) { entry ->
+            ReceiveScreen(
+                code = entry.arguments?.getString("code").orEmpty(),
+                onBack = { navController.popBackStack() },
+                onAdded = { navController.popBackStack(Routes.LIST, inclusive = false) },
+            )
         }
     }
 }

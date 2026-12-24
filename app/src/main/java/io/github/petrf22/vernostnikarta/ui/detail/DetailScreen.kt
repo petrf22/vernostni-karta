@@ -1,7 +1,5 @@
 package io.github.petrf22.vernostnikarta.ui.detail
 
-import android.view.WindowManager
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,7 +23,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,12 +46,13 @@ import io.github.petrf22.vernostnikarta.barcode.CodeFormat
 import io.github.petrf22.vernostnikarta.data.CardEntity
 import io.github.petrf22.vernostnikarta.ui.appContainer
 import io.github.petrf22.vernostnikarta.ui.components.BarcodeView
+import io.github.petrf22.vernostnikarta.ui.components.BrightScreen
 import io.github.petrf22.vernostnikarta.ui.components.LoyaltyCardView
 import kotlinx.coroutines.launch
 
 /** The card, ready to be shown at the checkout. */
 @Composable
-fun DetailScreen(cardId: Long, onBack: () -> Unit, onEdit: () -> Unit) {
+fun DetailScreen(cardId: Long, onBack: () -> Unit, onEdit: () -> Unit, onShare: () -> Unit) {
     val container = appContainer()
     val scope = rememberCoroutineScope()
     val card by remember(cardId) { container.repository.observeCard(cardId) }
@@ -83,6 +82,9 @@ fun DetailScreen(cardId: Long, onBack: () -> Unit, onEdit: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = onShare) {
+                        Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share))
+                    }
                     IconButton(onClick = onEdit) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit))
                     }
@@ -172,25 +174,6 @@ private fun FullscreenCode(card: CardEntity, onDismiss: () -> Unit) {
                     modifier = Modifier.padding(top = 16.dp),
                 )
             }
-        }
-    }
-}
-
-/** Keeps the screen on and, when [maxBrightness] is set, at full brightness while the card is visible. */
-@Composable
-private fun BrightScreen(maxBrightness: Boolean) {
-    val window = LocalActivity.current?.window ?: return
-    DisposableEffect(window, maxBrightness) {
-        val previous = window.attributes.screenBrightness
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (maxBrightness) {
-            window.attributes = window.attributes.apply {
-                screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
-            }
-        }
-        onDispose {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            window.attributes = window.attributes.apply { screenBrightness = previous }
         }
     }
 }

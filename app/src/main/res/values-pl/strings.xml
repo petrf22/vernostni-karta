@@ -73,10 +73,26 @@
     <string name="export_done">Eksport zapisany</string>
     <string name="export_failed">Eksport nie powiódł się</string>
     <string name="import_failed">Nie udało się zaimportować pliku</string>
+    <string name="share">Udostępnij</string>
+    <string name="select_all">Zaznacz wszystko</string>
+    <string name="selected_count">Wybrano: %1$d</string>
+    <string name="share_title">Udostępnij karty</string>
+    <string name="share_notes">Dołącz notatki</string>
+    <string name="share_send_file">Wyślij plik</string>
+    <string name="share_qr_hint">Albo zeskanuj ten kod drugim telefonem: w tej aplikacji dotknij na nim +.</string>
+    <string name="share_qr_too_big">Karty nie mieszczą się w kodzie QR. Wyślij plik albo wybierz mniej kart.</string>
+    <string name="share_failed">Nie udało się udostępnić kart</string>
+    <string name="receive_title">Otrzymane karty</string>
+    <string name="receive_have">Już masz</string>
+    <string name="receive_add">Dodaj</string>
+    <string name="receive_nothing_new">Masz już wszystkie karty</string>
+    <string name="receive_failed">Nie udało się zapisać kart</string>
+    <string name="receive_invalid">Nie udało się odczytać żadnych kart. Nadawca może mieć nowszą wersję aplikacji.</string>
+    <string name="receive_from_backup">Ten plik to pełna kopia zapasowa. Tutaj dodasz tylko karty; aby przywrócić wszystko, użyj opcji Import w ustawieniach.</string>
     <string name="about_version">Wersja %1$s</string>
     <string name="about_license">Licencja: GNU GPL v3.0</string>
     <string name="about_source">Kod źródłowy: github.com/petrf22/vernostni-karta</string>
-    <string name="about_privacy">Ta aplikacja nie ma dostępu do internetu. Twoje dane pozostają na tym urządzeniu i opuszczają je tylko wtedy, gdy samodzielnie je wyeksportujesz.</string>
+    <string name="about_privacy">Ta aplikacja nie ma dostępu do internetu. Twoje dane pozostają na tym urządzeniu i opuszczają je tylko wtedy, gdy samodzielnie je wyeksportujesz lub udostępnisz.</string>
     <plurals name="locations_count">
         <item quantity="one">%d zapisane miejsce</item>
         <item quantity="few">%d zapisane miejsca</item>
@@ -88,6 +104,12 @@
         <item quantity="few">Plik zawiera %d karty.</item>
         <item quantity="many">Plik zawiera %d kart.</item>
         <item quantity="other">Plik zawiera %d karty.</item>
+    </plurals>
+    <plurals name="receive_done">
+        <item quantity="one">Dodano %d kartę</item>
+        <item quantity="few">Dodano %d karty</item>
+        <item quantity="many">Dodano %d kart</item>
+        <item quantity="other">Dodano %d karty</item>
     </plurals>
     <plurals name="import_done">
         <item quantity="one">Zaimportowano %d kartę</item>

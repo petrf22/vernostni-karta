@@ -5,8 +5,9 @@ Zostaw stos plastikowych kart w domu. Karta lojalnościowa trzyma wszystkie Twoj
 • Wyszukiwanie na liście i ustawianie kolejności kart przeciąganiem.
 • W pobliżu (opcjonalnie, domyślnie wyłączone): na początku pokazuje karty, których używasz blisko swojej pozycji. Lokalizacja zostaje na urządzeniu.
 • Kopia zapasowa i przywracanie wszystkiego do pliku (eksport i import).
+• Udostępnij rodzinie jedną lub więcej kart jako plik albo kod QR.
 
 PRYWATNOŚĆ PRZEDE WSZYSTKIM
-Aplikacja w ogóle nie ma uprawnienia do internetu, więc nie może niczego nigdzie wysłać. Brak reklam, analityki i kont. Twoje karty zostają na urządzeniu i opuszczają je tylko wtedy, gdy sam je wyeksportujesz.
+Aplikacja w ogóle nie ma uprawnienia do internetu, więc nie może niczego nigdzie wysłać. Brak reklam, analityki i kont. Twoje karty zostają na urządzeniu i opuszczają je tylko wtedy, gdy sam je wyeksportujesz lub udostępnisz.
 
 Za darmo i open source (GPLv3): https://github.com/petrf22/vernostni-karta

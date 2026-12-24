@@ -6,6 +6,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/), verze po
 [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md). Nové změny zapisuj do sekce `[Nezveřejněno]`,
 každou položku na jeden řádek.
 
+## [Nezveřejněno]
+
+### Přidáno
+- Sdílení jedné nebo více karet souborem přes jinou aplikaci nebo QR kódem, ze seznamu i z detailu karty
+- Příjem sdílených karet s náhledem; karty, které už máte, se přeskočí
+
 ## [1.1.0] – 2026-12-24
 
 ### Přidáno

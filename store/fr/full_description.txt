@@ -5,8 +5,9 @@ Laissez la pile de cartes en plastique à la maison. Carte de fidélité garde t
 • Recherche dans la liste et classement des cartes par glisser-déposer.
 • À proximité (facultatif, désactivé par défaut) : propose en premier les cartes que vous utilisez près de votre position actuelle. La position reste sur l’appareil.
 • Sauvegarde et restauration de tout dans un fichier (export et import).
+• Partagez une ou plusieurs cartes avec votre famille par fichier ou QR code.
 
 PRIVÉ PAR CONCEPTION
-L’application n’a aucune autorisation Internet : elle ne peut donc rien envoyer nulle part. Pas de publicité, pas d’analyse, pas de compte. Vos cartes restent sur votre appareil et ne le quittent que lorsque vous les exportez vous-même.
+L’application n’a aucune autorisation Internet : elle ne peut donc rien envoyer nulle part. Pas de publicité, pas d’analyse, pas de compte. Vos cartes restent sur votre appareil et ne le quittent que lorsque vous les exportez ou les partagez vous-même.
 
 Gratuite et open source (GPLv3): https://github.com/petrf22/vernostni-karta

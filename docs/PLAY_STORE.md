@@ -67,7 +67,7 @@ poznámky k vydání v devíti jazycích s tagy Play Console. První vydání (b
 verzi z `VERSION` tak, jak je (1.0.0).
 
 Release je minifikovaný (R8); před prvním nahráním do produkce ho nainstalujte (internal
-testing) a projděte skener, detail, export a import.
+testing) a projděte skener, detail, export, import a sdílení karet.
 
 ## 3. Nová aplikace v Play Console
 
@@ -103,6 +103,8 @@ testing) a projděte skener, detail, export a import.
   - *Does your app collect or share any of the required user data types?* → **No.**
     Důvod: žádná data neopouštějí zařízení (aplikace nemá oprávnění k internetu). Kamera
     a poloha se zpracovávají jen v zařízení; podle definice Googlu to není „collection“.
+    Sdílení karet spouští sám uživatel přes systémový výběr aplikace nebo QR kód; přenos z podnětu
+    uživatele Google jako „sharing“ neuvádí.
   - *Is all of the user data encrypted in transit?* se nezobrazí, pokud nic nesbíráte.
   - *Data deletion:* neaplikuje se; data se smažou odinstalací.
 - **Permissions declarations:** kamera (skenování kódů) a poloha (volitelné „Poblíž“, výchozí

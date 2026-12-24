@@ -5,8 +5,9 @@ Nechte hromadu plastových karet doma. Věrnostní karta drží všechny vaše o
 • Hledání v seznamu a řazení karet přetažením.
 • Poblíž (volitelné, ve výchozím stavu vypnuté): nabídne jako první karty, které používáte poblíž své polohy. Poloha zůstává v zařízení.
 • Záloha a obnova všeho do souboru (export a import).
+• Sdílení jedné nebo více karet v rodině souborem nebo QR kódem.
 
 SOUKROMÍ PŘEDEVŠÍM
-Aplikace nemá vůbec oprávnění k internetu, takže nemůže nic nikam odeslat. Žádné reklamy, analytika ani účty. Vaše karty zůstávají v zařízení a opustí ho jen tehdy, když je sami exportujete.
+Aplikace nemá vůbec oprávnění k internetu, takže nemůže nic nikam odeslat. Žádné reklamy, analytika ani účty. Vaše karty zůstávají v zařízení a opustí ho jen tehdy, když je sami exportujete nebo sdílíte.
 
 Zdarma a open source (GPLv3): https://github.com/petrf22/vernostni-karta
