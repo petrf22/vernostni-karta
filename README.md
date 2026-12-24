@@ -11,6 +11,7 @@ ho ukážete na displeji. **Aplikace nemá přístup k internetu a nikam neodes�
   a diakritiku), přidání tlačítkem **+**. Karty seřadíte podle abecedy, počtu použití, naposledy zobrazených,
   nebo po svém přetažením (dlouhý stisk).
 - **Tři zobrazení seznamu** – velké karty, kompaktní řádky a dlaždice.
+- **Nabídka známých řetězců** při zadávání názvu podle země, ve které jste, a jazyka aplikace; bez internetu.
 - **Skenování** fotoaparátem, načtení kódu z obrázku nebo ruční zadání. Podporované kódy:
   QR, Aztec, Data Matrix, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF, Codabar.
 - **Karta vypadá jako karta** – zaoblené rohy, barva obchodu (u známých řetězců se předvyplní,

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,6 +32,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,6 +49,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -55,6 +61,8 @@ import io.github.petrf22.vernostnikarta.R
 import io.github.petrf22.vernostnikarta.barcode.BarcodeRenderer
 import io.github.petrf22.vernostnikarta.barcode.CodeFormat
 import io.github.petrf22.vernostnikarta.data.CardEntity
+import io.github.petrf22.vernostnikarta.stores.StoreCatalog
+import io.github.petrf22.vernostnikarta.stores.networkCountry
 import io.github.petrf22.vernostnikarta.ui.CARD_PALETTE
 import io.github.petrf22.vernostnikarta.ui.DEFAULT_CARD_COLOR
 import io.github.petrf22.vernostnikarta.ui.StoreColors
@@ -62,6 +70,7 @@ import io.github.petrf22.vernostnikarta.ui.appContainer
 import io.github.petrf22.vernostnikarta.ui.components.LoyaltyCardView
 import io.github.petrf22.vernostnikarta.ui.contentColorOn
 import kotlinx.coroutines.launch
+import java.util.Locale
 import java.util.UUID
 
 /**
@@ -78,6 +87,7 @@ fun EditScreen(
 ) {
     val container = appContainer()
     val scope = rememberCoroutineScope()
+    val focusManager = LocalFocusManager.current
     val isNew = cardId == 0L
 
     var name by rememberSaveable { mutableStateOf("") }
@@ -94,6 +104,8 @@ fun EditScreen(
     // The last color outside the palette, so that trying a palette color does not lose it.
     var customColor by rememberSaveable { mutableStateOf<Int?>(null) }
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
+    // Name filled in from the offered stores; the offer hides until the name changes.
+    var pickedName by rememberSaveable { mutableStateOf("") }
     var showErrors by rememberSaveable { mutableStateOf(false) }
     var loaded by rememberSaveable { mutableStateOf(isNew) }
     var original by remember { mutableStateOf<CardEntity?>(null) }
@@ -117,6 +129,7 @@ fun EditScreen(
             formatName = (CodeFormat.fromName(card.format) ?: CodeFormat.QR_CODE).name
             color = card.color
             if (card.color !in CARD_PALETTE) customColor = card.color
+            pickedName = card.name
             loaded = true
         }
     }
@@ -206,6 +219,16 @@ fun EditScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (loaded && (name.isEmpty() || name != pickedName)) {
+                StoreSuggestions(
+                    query = name,
+                    onPick = {
+                        pickedName = it
+                        changeName(it)
+                        focusManager.clearFocus()
+                    },
+                )
+            }
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
@@ -272,6 +295,44 @@ fun EditScreen(
             },
             onDismiss = { showColorPicker = false },
         )
+    }
+}
+
+/**
+ * Names of well-known stores to tap instead of typing: a row per country (at most two) while the
+ * name is empty, then a single row of matches.
+ */
+@Composable
+private fun StoreSuggestions(query: String, onPick: (String) -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val countries = remember(locale) { StoreCatalog.countriesFor(networkCountry(context), locale) }
+    if (query.isBlank()) {
+        val groups = remember(countries) { StoreCatalog.browse(countries.take(2)) }
+        groups.forEach { (country, stores) ->
+            Column {
+                if (groups.size > 1) {
+                    Text(
+                        text = Locale.Builder().setRegion(country).build().getDisplayCountry(locale),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                StoreChips(stores, onPick)
+            }
+        }
+    } else {
+        val matches = remember(countries, query) { StoreCatalog.suggest(countries, query) }
+        if (matches.isNotEmpty()) StoreChips(matches, onPick)
+    }
+}
+
+@Composable
+private fun StoreChips(stores: List<String>, onPick: (String) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        items(stores, key = { it }) { store ->
+            SuggestionChip(onClick = { onPick(store) }, label = { Text(store) })
+        }
     }
 }
 

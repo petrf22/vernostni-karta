@@ -18,3 +18,14 @@ fun normalizeForSearch(text: String): String =
         .replace('đ', 'd')
         .replace("ß", "ss")
         .trim()
+
+/**
+ * How well [text] matches [query], both already normalized: 0 = starts with it, 1 = one of its words
+ * starts with it, 2 = contains it, null = no match.
+ */
+fun matchRank(text: String, query: String): Int? = when {
+    text.startsWith(query) -> 0
+    text.split(' ', '-', '.', '&', '/').any { it.startsWith(query) } -> 1
+    text.contains(query) -> 2
+    else -> null
+}

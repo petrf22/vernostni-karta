@@ -1,6 +1,7 @@
 package io.github.petrf22.vernostnikarta.ui.list
 
 import io.github.petrf22.vernostnikarta.data.CardEntity
+import io.github.petrf22.vernostnikarta.util.matchRank
 import io.github.petrf22.vernostnikarta.util.normalizeForSearch
 
 /**
@@ -13,14 +14,8 @@ fun filterCards(cards: List<CardEntity>, query: String): List<CardEntity> {
     if (q.isEmpty()) return cards
     return cards
         .mapNotNull { card ->
-            val name = normalizeForSearch(card.name)
-            val rank = when {
-                name.startsWith(q) -> 0
-                name.split(' ', '-', '.', '&', '/').any { it.startsWith(q) } -> 1
-                name.contains(q) -> 2
-                normalizeForSearch(card.note).contains(q) -> 3
-                else -> return@mapNotNull null
-            }
+            val rank = matchRank(normalizeForSearch(card.name), q)
+                ?: if (normalizeForSearch(card.note).contains(q)) 3 else return@mapNotNull null
             rank to card
         }
         .sortedBy { it.first }
