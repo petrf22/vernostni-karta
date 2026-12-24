@@ -81,6 +81,7 @@
     <string name="share_send_file">Send file</string>
     <string name="share_qr_hint">Or scan this code on the other phone: in this app, tap + there.</string>
     <string name="share_qr_too_big">The cards do not fit into a QR code. Send the file, or select fewer cards.</string>
+    <string name="share_refused">These cards cannot be shared, their name, number or note is empty or too long: %1$s</string>
     <string name="share_failed">The cards could not be shared</string>
     <string name="receive_title">Received cards</string>
     <string name="receive_have">Already saved</string>

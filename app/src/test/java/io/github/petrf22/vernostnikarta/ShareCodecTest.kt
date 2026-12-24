@@ -12,7 +12,9 @@ import io.github.petrf22.vernostnikarta.share.Base45
 import io.github.petrf22.vernostnikarta.share.IncomingCards
 import io.github.petrf22.vernostnikarta.share.ShareCard
 import io.github.petrf22.vernostnikarta.share.ShareCodec
+import io.github.petrf22.vernostnikarta.share.ShareFile
 import io.github.petrf22.vernostnikarta.share.toShareCard
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -47,7 +49,7 @@ class ShareCodecTest {
     @Test
     fun qrRoundTripKeepsAllButUuid() {
         val text = ShareCodec.encodeQr(cards)!!
-        assertTrue(ShareCodec.isShareCode(text))
+        assertTrue(ShareCodec.isShareCode(text, "QR_CODE"))
         assertEquals(IncomingCards(cards.map { it.copy(uuid = "") }), ShareCodec.decodeQr(text))
     }
 
@@ -118,8 +120,46 @@ class ShareCodecTest {
         val valid = ShareCodec.encodeQr(cards)!!
         val bad = listOf("", "123", "VKARTA1:", "VKARTA1:abc", "VKARTA1::::", valid.dropLast(9), valid.replace("VKARTA1", "VKARTA2"))
         for (text in bad) assertThrows(text, BackupException::class.java) { ShareCodec.decodeQr(text) }
-        assertTrue(ShareCodec.isShareCode("VKARTA2:X"))
-        assertFalse(ShareCodec.isShareCode("https://example.com/VKARTA1:"))
+        assertTrue(ShareCodec.isShareCode("VKARTA2:X", "QR_CODE"))
+        assertFalse(ShareCodec.isShareCode("https://example.com/VKARTA1:", "QR_CODE"))
+    }
+
+    @Test
+    fun onlyQrCarriesSharedCards() {
+        for (format in CodeFormat.entries) {
+            assertEquals(format.name, format == CodeFormat.QR_CODE, ShareCodec.isShareCode("VKARTA1:123", format.name))
+        }
+    }
+
+    /** Whatever the sender lets through, the recipient must accept. */
+    @Test
+    fun senderAndRecipientHaveTheSameLimits() {
+        val limit = ShareCodec.MAX_FIELD_LENGTH
+        val card = ShareCard(name = "Lidl", code = "123", barcodeFormat = "CODE_128")
+        val longest = listOf(
+            card.copy(note = "a".repeat(limit)), card.copy(name = "a".repeat(limit)), card.copy(code = "a".repeat(limit)),
+        )
+        for (item in longest) {
+            assertEquals(listOf(item), ShareCodec.decodeFile(ShareCodec.encodeFile(listOf(item))).cards)
+            assertEquals(listOf(item), ShareCodec.decodeQr(ShareCodec.encodeQr(listOf(item))!!).cards)
+        }
+        val refused = listOf(
+            card.copy(note = "a".repeat(limit + 1)), card.copy(name = "a".repeat(limit + 1)),
+            card.copy(code = "a".repeat(limit + 1)), card.copy(name = " "), card.copy(code = ""),
+        )
+        for (item in refused) {
+            assertFalse(ShareCodec.isShareable(item))
+            assertNull(ShareCodec.encodeQr(listOf(card, item)))
+            assertThrows(BackupException::class.java) { ShareCodec.encodeFile(listOf(card, item)) }
+        }
+    }
+
+    @Test
+    fun fileOverTheReadLimitIsNotCreated() {
+        val big = ShareCard(name = "Lidl", note = "a".repeat(ShareCodec.MAX_FIELD_LENGTH), code = "1", barcodeFormat = "CODE_128")
+        val fits = ShareCodec.MAX_FILE_BYTES / (ShareCodec.MAX_FIELD_LENGTH + 500)
+        ShareCodec.encodeFile(List(fits) { big })
+        assertThrows(BackupException::class.java) { ShareCodec.encodeFile(List(fits + 50) { big }) }
     }
 
     @Test
@@ -133,9 +173,8 @@ class ShareCodecTest {
     @Test
     fun unusableCardsAreDropped() {
         val good = cards[0]
-        val file = ShareCodec.encodeFile(
-            listOf(good, good.copy(name = " "), good.copy(code = ""), good.copy(note = "x".repeat(20_000)), good.copy(barcodeFormat = "FUTURE")),
-        )
+        val sent = listOf(good, good.copy(name = " "), good.copy(code = ""), good.copy(note = "x".repeat(20_000)), good.copy(barcodeFormat = "FUTURE"))
+        val file = Json.encodeToString(ShareFile.serializer(), ShareFile(ShareCodec.FORMAT, ShareCodec.VERSION, sent))
         assertEquals(listOf(good, good.copy(barcodeFormat = "QR_CODE")), ShareCodec.decodeFile(file).cards)
     }
 

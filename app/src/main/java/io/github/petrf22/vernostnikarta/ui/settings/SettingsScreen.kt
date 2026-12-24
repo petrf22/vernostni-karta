@@ -38,11 +38,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.petrf22.vernostnikarta.PendingShare
 import io.github.petrf22.vernostnikarta.R
 import io.github.petrf22.vernostnikarta.backup.BackupCodec
+import io.github.petrf22.vernostnikarta.backup.BackupException
 import io.github.petrf22.vernostnikarta.backup.BackupFile
 import io.github.petrf22.vernostnikarta.location.LocationProvider
+import io.github.petrf22.vernostnikarta.share.IncomingCards
 import io.github.petrf22.vernostnikarta.share.ShareCodec
 import io.github.petrf22.vernostnikarta.ui.appContainer
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +52,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onReceive: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onReceive: (String) -> Unit) {
     val context = LocalContext.current
     val container = appContainer()
     val scope = rememberCoroutineScope()
@@ -99,21 +100,15 @@ fun SettingsScreen(onBack: () -> Unit, onReceive: () -> Unit) {
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
-                val text = try {
-                    withContext(Dispatchers.IO) { readText(context, uri) }
+                val file = try {
+                    withContext(Dispatchers.IO) { readText(context, uri)?.let(::decodeImport) }
                 } catch (e: Exception) {
                     null
                 }
-                val backup = text?.let { runCatching { BackupCodec.decode(it) }.getOrNull() }
-                // Cards from somebody else are not a backup: they are only added, never replace anything.
-                val shared = if (backup == null) text?.let { runCatching { ShareCodec.decodeFile(it) }.getOrNull() } else null
-                when {
-                    backup != null -> pendingImport = backup
-                    shared != null -> {
-                        container.pendingShare.value = PendingShare(shared)
-                        onReceive()
-                    }
-                    else -> snackbar.showSnackbar(importFailed)
+                when (file) {
+                    is ImportedFile.Backup -> pendingImport = file.backup
+                    is ImportedFile.Shared -> onReceive(container.pendingShares.add(file.incoming))
+                    null -> snackbar.showSnackbar(importFailed)
                 }
             }
         }
@@ -270,6 +265,20 @@ private fun SectionTitle(text: String) {
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp),
     )
+}
+
+private sealed interface ImportedFile {
+    class Backup(val backup: BackupFile) : ImportedFile
+
+    /** Cards from somebody else are not a backup: they are only added, never replace anything. */
+    class Shared(val incoming: IncomingCards) : ImportedFile
+}
+
+/** Slow for a large file. @throws BackupException when the text is neither a backup nor shared cards */
+private fun decodeImport(text: String): ImportedFile = try {
+    ImportedFile.Backup(BackupCodec.decode(text))
+} catch (e: BackupException) {
+    ImportedFile.Shared(ShareCodec.decodeFile(text))
 }
 
 private fun writeText(context: Context, uri: Uri, text: String): Boolean {

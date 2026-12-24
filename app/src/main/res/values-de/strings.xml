@@ -81,6 +81,7 @@
     <string name="share_send_file">Datei senden</string>
     <string name="share_qr_hint">Oder scannen Sie diesen Code mit dem anderen Telefon: Tippen Sie dort in dieser App auf +.</string>
     <string name="share_qr_too_big">Die Karten passen nicht in einen QR-Code. Senden Sie die Datei oder wählen Sie weniger Karten aus.</string>
+    <string name="share_refused">Diese Karten können nicht geteilt werden, weil Name, Nummer oder Notiz leer oder zu lang ist: %1$s</string>
     <string name="share_failed">Die Karten konnten nicht geteilt werden</string>
     <string name="receive_title">Empfangene Karten</string>
     <string name="receive_have">Bereits vorhanden</string>

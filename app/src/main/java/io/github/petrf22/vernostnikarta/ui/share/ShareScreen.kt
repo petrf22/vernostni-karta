@@ -2,6 +2,7 @@ package io.github.petrf22.vernostnikarta.ui.share
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,66 +86,80 @@ fun ShareScreen(cardIds: Set<Long>, onBack: () -> Unit) {
         if (cards.isNullOrEmpty()) return@Scaffold
         val shared = remember(cards, includeNotes) { cards.map { it.toShareCard(includeNotes) } }
         val qr = remember(shared) { ShareCodec.encodeQr(shared) }
-        BrightScreen(maxBrightness && qr != null)
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                text = cards.joinToString(", ") { it.name },
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            if (cards.any { it.note.isNotBlank() }) {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.share_notes)) },
-                    trailingContent = { Switch(checked = includeNotes, onCheckedChange = { includeNotes = it }) },
-                    modifier = Modifier.clickable { includeNotes = !includeNotes },
+        val refused = remember(shared) { shared.filterNot(ShareCodec::isShareable) }
+        if (qr != null) BrightScreen(maxBrightness)
+        BoxWithConstraints(Modifier.padding(padding)) {
+            // The whole code must be visible at once, in landscape too, or the other phone cannot read it.
+            val qrSize = minOf(480.dp, maxHeight - 16.dp)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = cards.joinToString(", ") { it.name },
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 )
-            }
-            Button(
-                onClick = {
-                    scope.launch {
-                        try {
-                            ShareSender.send(context, shared, title)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            snackbar.showSnackbar(failed)
-                        }
-                    }
-                },
-            ) { Text(stringResource(R.string.share_send_file)) }
-            Text(
-                text = stringResource(if (qr != null) R.string.share_qr_hint else R.string.share_qr_too_big),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 24.dp),
-            )
-            if (qr != null) {
-                Surface(
-                    color = Color.White,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .widthIn(max = 480.dp)
-                        .fillMaxWidth()
-                        .aspectRatio(1f),
-                ) {
-                    BarcodeView(
-                        code = qr,
-                        format = CodeFormat.QR_CODE,
-                        modifier = Modifier
-                            .padding(16.dp)
-                            .fillMaxSize(),
+                if (cards.any { it.note.isNotBlank() }) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.share_notes)) },
+                        trailingContent = { Switch(checked = includeNotes, onCheckedChange = { includeNotes = it }) },
+                        modifier = Modifier.clickable { includeNotes = !includeNotes },
                     )
+                }
+                if (refused.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.share_refused, refused.joinToString(", ") { it.name.take(50) }),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                    )
+                    return@Column
+                }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            try {
+                                ShareSender.send(context, shared, title)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                snackbar.showSnackbar(failed)
+                            }
+                        }
+                    },
+                ) { Text(stringResource(R.string.share_send_file)) }
+                Text(
+                    text = stringResource(if (qr != null) R.string.share_qr_hint else R.string.share_qr_too_big),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                )
+                if (qr != null) {
+                    Surface(
+                        color = Color.White,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .widthIn(max = qrSize)
+                            .fillMaxWidth()
+                            .aspectRatio(1f),
+                    ) {
+                        BarcodeView(
+                            code = qr,
+                            format = CodeFormat.QR_CODE,
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .fillMaxSize(),
+                        )
+                    }
                 }
             }
         }
