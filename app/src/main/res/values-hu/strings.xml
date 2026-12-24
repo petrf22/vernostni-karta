@@ -8,6 +8,15 @@
     <string name="settings">Beállítások</string>
     <string name="nearby">A közelben</string>
     <string name="all_cards">Összes kártya</string>
+    <string name="sort">Rendezés</string>
+    <string name="sort_custom">Egyéni sorrend</string>
+    <string name="sort_name">Név szerint</string>
+    <string name="sort_most_used">Leggyakrabban használt</string>
+    <string name="sort_recent">Legutóbb megnyitott</string>
+    <string name="layout">Kártyák nézete</string>
+    <string name="layout_list">Nagy kártyák</string>
+    <string name="layout_compact">Kompakt</string>
+    <string name="layout_tiles">Csempék</string>
     <string name="no_cards">Még nincs egy kártya sem.\nAz elsőt a + gombbal adhatja hozzá.</string>
     <string name="no_results">Nincs találat</string>
     <string name="scan_title">Kártya beolvasása</string>

@@ -17,7 +17,7 @@ class BackupCodecTest {
         version = BackupCodec.VERSION,
         exportedAt = 1_700_000_000_000,
         settings = BackupSettings(
-            locationEnabled = true, maxBrightness = false,
+            locationEnabled = true, maxBrightness = false, cardSort = "RECENT", cardLayout = "TILES",
         ),
         cards = listOf(
             BackupCard(
@@ -59,6 +59,9 @@ class BackupCodecTest {
         assertEquals("Lidl", backup.cards[0].name)
         assertEquals("", backup.cards[0].note)
         assertEquals(BackupSettings(), backup.settings)
+        // An older file must not change the order and look of the list.
+        assertNull(backup.settings.cardSort)
+        assertNull(backup.settings.cardLayout)
         assertEquals(0, backup.cards[0].viewCount)
     }
 

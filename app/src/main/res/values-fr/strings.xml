@@ -8,6 +8,15 @@
     <string name="settings">Paramètres</string>
     <string name="nearby">À proximité</string>
     <string name="all_cards">Toutes les cartes</string>
+    <string name="sort">Trier</string>
+    <string name="sort_custom">Ordre personnalisé</string>
+    <string name="sort_name">Alphabétique</string>
+    <string name="sort_most_used">Les plus utilisées</string>
+    <string name="sort_recent">Vues récemment</string>
+    <string name="layout">Affichage des cartes</string>
+    <string name="layout_list">Grandes cartes</string>
+    <string name="layout_compact">Compact</string>
+    <string name="layout_tiles">Mosaïque</string>
     <string name="no_cards">Aucune carte pour l’instant.\nAppuyez sur + pour ajouter la première.</string>
     <string name="no_results">Aucun résultat</string>
     <string name="scan_title">Scanner la carte</string>

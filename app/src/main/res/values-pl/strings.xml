@@ -8,6 +8,15 @@
     <string name="settings">Ustawienia</string>
     <string name="nearby">W pobliżu</string>
     <string name="all_cards">Wszystkie karty</string>
+    <string name="sort">Sortuj</string>
+    <string name="sort_custom">Własna kolejność</string>
+    <string name="sort_name">Alfabetycznie</string>
+    <string name="sort_most_used">Najczęściej używane</string>
+    <string name="sort_recent">Ostatnio wyświetlane</string>
+    <string name="layout">Widok kart</string>
+    <string name="layout_list">Duże karty</string>
+    <string name="layout_compact">Kompaktowy</string>
+    <string name="layout_tiles">Kafelki</string>
     <string name="no_cards">Nie ma jeszcze żadnych kart.\nDodaj pierwszą przyciskiem +.</string>
     <string name="no_results">Nic nie znaleziono</string>
     <string name="scan_title">Zeskanuj kartę</string>
