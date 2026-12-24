@@ -17,6 +17,7 @@
     <string name="layout_list">Veľké karty</string>
     <string name="layout_compact">Kompaktné</string>
     <string name="layout_tiles">Dlaždice</string>
+    <string name="apply">Použiť</string>
     <string name="no_cards">Zatiaľ tu nie sú žiadne karty.\nPrvú pridáte tlačidlom +.</string>
     <string name="no_results">Nič sa nenašlo</string>
     <string name="scan_title">Naskenovať kartu</string>
