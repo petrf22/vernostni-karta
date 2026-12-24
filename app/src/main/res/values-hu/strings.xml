@@ -17,6 +17,7 @@
     <string name="layout_list">Nagy kártyák</string>
     <string name="layout_compact">Kompakt</string>
     <string name="layout_tiles">Csempék</string>
+    <string name="apply">Alkalmaz</string>
     <string name="no_cards">Még nincs egy kártya sem.\nAz elsőt a + gombbal adhatja hozzá.</string>
     <string name="no_results">Nincs találat</string>
     <string name="scan_title">Kártya beolvasása</string>

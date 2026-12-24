@@ -46,6 +46,8 @@ STRINGS = {
                        "Kompakt", "Compact", "Kompakt", "Compacta", "Compact"],
     "layout_tiles": ["Tiles", "Dlaždice", "Dlaždice", "Kafelki",
                      "Csempék", "Dale", "Kacheln", "Mosaico", "Mosaïque"],
+    "apply": ["Apply", "Použít", "Použiť", "Zastosuj",
+              "Alkalmaz", "Aplică", "Übernehmen", "Aplicar", "Appliquer"],
     "no_cards": ["No cards yet.\\nTap + to add your first card.",
                  "Zatím tu nejsou žádné karty.\\nPrvní přidáte tlačítkem +.",
                  "Zatiaľ tu nie sú žiadne karty.\\nPrvú pridáte tlačidlom +.",

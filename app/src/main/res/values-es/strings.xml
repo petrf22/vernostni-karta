@@ -17,6 +17,7 @@
     <string name="layout_list">Tarjetas grandes</string>
     <string name="layout_compact">Compacta</string>
     <string name="layout_tiles">Mosaico</string>
+    <string name="apply">Aplicar</string>
     <string name="no_cards">Aún no hay tarjetas.\nPulsa + para añadir la primera.</string>
     <string name="no_results">No se ha encontrado nada</string>
     <string name="scan_title">Escanear tarjeta</string>

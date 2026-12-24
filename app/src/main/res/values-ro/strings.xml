@@ -17,6 +17,7 @@
     <string name="layout_list">Carduri mari</string>
     <string name="layout_compact">Compact</string>
     <string name="layout_tiles">Dale</string>
+    <string name="apply">Aplică</string>
     <string name="no_cards">Încă nu există niciun card.\nAdaugă primul cu butonul +.</string>
     <string name="no_results">Nimic găsit</string>
     <string name="scan_title">Scanează cardul</string>

@@ -1,6 +1,7 @@
 package io.github.petrf22.vernostnikarta.ui.edit
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -28,15 +30,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +43,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -90,27 +91,21 @@ fun EditScreen(
     var color by rememberSaveable { mutableIntStateOf(DEFAULT_CARD_COLOR) }
     // Until the user picks a color, it follows the store name.
     var colorChosen by rememberSaveable { mutableStateOf(!isNew) }
-    var showCustomColor by rememberSaveable { mutableStateOf(false) }
-    var hue by rememberSaveable { mutableFloatStateOf(0f) }
-    var saturation by rememberSaveable { mutableFloatStateOf(0f) }
-    var brightness by rememberSaveable { mutableFloatStateOf(0f) }
+    // The last color outside the palette, so that trying a palette color does not lose it.
+    var customColor by rememberSaveable { mutableStateOf<Int?>(null) }
+    var showColorPicker by rememberSaveable { mutableStateOf(false) }
     var showErrors by rememberSaveable { mutableStateOf(false) }
     var loaded by rememberSaveable { mutableStateOf(isNew) }
     var original by remember { mutableStateOf<CardEntity?>(null) }
     var saving by remember { mutableStateOf(false) }
 
-    fun applyColor(argb: Int) {
-        color = argb
-        val hsv = FloatArray(3)
-        android.graphics.Color.colorToHSV(argb, hsv)
-        hue = hsv[0]
-        saturation = hsv[1]
-        brightness = hsv[2]
+    fun changeName(value: String) {
+        name = value
+        if (!colorChosen) color = StoreColors.suggest(value) ?: DEFAULT_CARD_COLOR
     }
 
     LaunchedEffect(cardId) {
         if (isNew) {
-            if (!colorChosen) applyColor(color)
             return@LaunchedEffect
         }
         val card = container.repository.getCard(cardId)
@@ -120,11 +115,13 @@ fun EditScreen(
             note = card.note
             code = card.code
             formatName = (CodeFormat.fromName(card.format) ?: CodeFormat.QR_CODE).name
-            applyColor(card.color)
+            color = card.color
+            if (card.color !in CARD_PALETTE) customColor = card.color
             loaded = true
         }
     }
 
+    val customDotColor = if (color !in CARD_PALETTE) color else customColor
     val format = CodeFormat.fromName(formatName) ?: CodeFormat.CODE_128
     val effectiveCode = if (codeEdited) code.trim() else code
     val nameError = name.isBlank()
@@ -194,10 +191,7 @@ fun EditScreen(
 
             OutlinedTextField(
                 value = name,
-                onValueChange = {
-                    name = it
-                    if (!colorChosen) applyColor(StoreColors.suggest(it) ?: DEFAULT_CARD_COLOR)
-                },
+                onValueChange = { changeName(it) },
                 label = { Text(stringResource(R.string.store_name)) },
                 singleLine = true,
                 isError = showErrors && nameError,
@@ -253,24 +247,31 @@ fun EditScreen(
                         selected = argb == color,
                         onClick = {
                             colorChosen = true
-                            applyColor(argb)
+                            color = argb
                         },
                     )
                 }
-            }
-            TextButton(onClick = { showCustomColor = !showCustomColor }) {
-                Text(stringResource(R.string.custom_color))
-            }
-            if (showCustomColor) {
-                fun fromSliders() {
-                    colorChosen = true
-                    color = android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, brightness))
-                }
-                LabeledSlider(stringResource(R.string.hue), hue, 0f..360f) { hue = it; fromSliders() }
-                LabeledSlider(stringResource(R.string.saturation), saturation, 0f..1f) { saturation = it; fromSliders() }
-                LabeledSlider(stringResource(R.string.brightness), brightness, 0f..1f) { brightness = it; fromSliders() }
+                CustomColorDot(
+                    color = customDotColor?.let { Color(it) },
+                    selected = color !in CARD_PALETTE,
+                    onClick = { showColorPicker = true },
+                )
             }
         }
+    }
+
+    if (showColorPicker) {
+        ColorPickerDialog(
+            initial = customDotColor ?: color,
+            cardName = name.ifBlank { stringResource(R.string.store_name) },
+            onApply = {
+                colorChosen = true
+                color = it
+                if (it !in CARD_PALETTE) customColor = it
+                showColorPicker = false
+            },
+            onDismiss = { showColorPicker = false },
+        )
     }
 }
 
@@ -330,15 +331,29 @@ private fun ColorDot(color: Color, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** Opens the color picker; shows the mixed [color], or a rainbow while there is none. */
 @Composable
-private fun LabeledSlider(
-    label: String,
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    onChange: (Float) -> Unit,
-) {
-    Column {
-        Text(label, style = MaterialTheme.typography.bodySmall)
-        Slider(value = value, onValueChange = onChange, valueRange = range)
+private fun CustomColorDot(color: Color?, selected: Boolean, onClick: () -> Unit) {
+    val description = stringResource(R.string.custom_color)
+    val fill = if (color != null) SolidColor(color) else Brush.sweepGradient(RAINBOW)
+    Surface(
+        onClick = onClick,
+        color = Color.Transparent,
+        shape = CircleShape,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .size(44.dp)
+            .then(
+                if (selected) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier,
+            ),
+    ) {
+        Icon(
+            Icons.Filled.Edit,
+            contentDescription = description,
+            tint = if (color != null) contentColorOn(color) else Color.Black,
+            modifier = Modifier
+                .background(fill)
+                .padding(11.dp),
+        )
     }
 }

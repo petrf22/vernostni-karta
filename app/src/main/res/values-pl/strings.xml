@@ -17,6 +17,7 @@
     <string name="layout_list">Duże karty</string>
     <string name="layout_compact">Kompaktowy</string>
     <string name="layout_tiles">Kafelki</string>
+    <string name="apply">Zastosuj</string>
     <string name="no_cards">Nie ma jeszcze żadnych kart.\nDodaj pierwszą przyciskiem +.</string>
     <string name="no_results">Nic nie znaleziono</string>
     <string name="scan_title">Zeskanuj kartę</string>

@@ -17,6 +17,7 @@
     <string name="layout_list">Grandes cartes</string>
     <string name="layout_compact">Compact</string>
     <string name="layout_tiles">Mosaïque</string>
+    <string name="apply">Appliquer</string>
     <string name="no_cards">Aucune carte pour l’instant.\nAppuyez sur + pour ajouter la première.</string>
     <string name="no_results">Aucun résultat</string>
     <string name="scan_title">Scanner la carte</string>

@@ -12,6 +12,9 @@ každou položku na jeden řádek.
 - Třídění sekce „Všechny karty“ podle abecedy, počtu použití a nedávno zobrazených; vlastní pořadí přetažením zůstává
 - Volba zobrazení seznamu: velké karty, kompaktní nebo dlaždice
 
+### Změněno
+- Vlastní barva karty se vybírá v dialogu s náhledem karty a barevnými posuvníky, zvolená barva je vidět i v paletě
+
 ## [1.0.1] – 2026-12-23
 
 ### Změněno
