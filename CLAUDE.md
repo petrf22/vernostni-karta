@@ -16,6 +16,10 @@ určují architekturu:
 2. **Vše jde exportovat a importovat** (`backup/`). Nové pole v kartě nebo v nastavení se musí
    přidat i do `BackupModel.kt`; při změně, kterou starší verze nepřečte, zvyš `BackupCodec.VERSION`.
 
+Sdílení karet mezi lidmi je v `share/` a má vlastní formát (`ShareCodec`, soubor i QR kód), záměrně jiný
+než záloha. Neposílají se místa, počítadla ani nastavení. U nového pole karty rozhodni, jestli patří i do
+`ShareCard` a `QrCard`.
+
 ## Příkazy
 
 ```bash
@@ -61,7 +65,7 @@ python3 tools/mobile/ui.py open list
 ```
 
 - `ui.py open <trasa>` skočí na obrazovku (`list`, `scan`, `settings`, `detail/<id>`,
-  `edit/<id>?code=…&format=EAN_13`; trasy jsou v `ui/Navigation.kt`). Extra `route` čte
+  `edit/<id>?code=…&format=EAN_13`, `share/<id>,<id>`, `receive?code=VKARTA1:…`; trasy jsou v `ui/Navigation.kt`). Extra `route` čte
   `MainActivity` jen v laditelném buildu. `edit/0?code=…&format=…` je stejná cesta, jakou jde
   výsledek skeneru — kameru emulátoru tak není potřeba.
 - `tap --nth` čísluje od nuly a je potřeba jen tehdy, když `tap` vypíše víc shod. Na formuláři je

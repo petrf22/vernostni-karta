@@ -38,10 +38,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.petrf22.vernostnikarta.PendingShare
 import io.github.petrf22.vernostnikarta.R
 import io.github.petrf22.vernostnikarta.backup.BackupCodec
 import io.github.petrf22.vernostnikarta.backup.BackupFile
 import io.github.petrf22.vernostnikarta.location.LocationProvider
+import io.github.petrf22.vernostnikarta.share.ShareCodec
 import io.github.petrf22.vernostnikarta.ui.appContainer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,7 +51,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onReceive: () -> Unit) {
     val context = LocalContext.current
     val container = appContainer()
     val scope = rememberCoroutineScope()
@@ -97,12 +99,22 @@ fun SettingsScreen(onBack: () -> Unit) {
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
-                val backup = try {
-                    withContext(Dispatchers.IO) { readText(context, uri)?.let(BackupCodec::decode) }
+                val text = try {
+                    withContext(Dispatchers.IO) { readText(context, uri) }
                 } catch (e: Exception) {
                     null
                 }
-                if (backup == null) snackbar.showSnackbar(importFailed) else pendingImport = backup
+                val backup = text?.let { runCatching { BackupCodec.decode(it) }.getOrNull() }
+                // Cards from somebody else are not a backup: they are only added, never replace anything.
+                val shared = if (backup == null) text?.let { runCatching { ShareCodec.decodeFile(it) }.getOrNull() } else null
+                when {
+                    backup != null -> pendingImport = backup
+                    shared != null -> {
+                        container.pendingShare.value = PendingShare(shared)
+                        onReceive()
+                    }
+                    else -> snackbar.showSnackbar(importFailed)
+                }
             }
         }
     }

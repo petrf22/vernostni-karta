@@ -5,8 +5,9 @@ Lassen Sie den Stapel Plastikkarten zu Hause. Die Kundenkarte speichert alle Ihr
 • Suche in der Liste und Sortieren der Karten per Drag-and-drop.
 • In der Nähe (optional, standardmäßig aus): zeigt zuerst die Karten, die Sie nahe Ihrem aktuellen Standort verwenden. Der Standort bleibt auf dem Gerät.
 • Alles als Datei sichern und wiederherstellen (Export und Import).
+• Eine oder mehrere Karten als Datei oder QR-Code mit der Familie teilen.
 
 DATENSCHUTZ VON GRUND AUF
-Die App hat überhaupt keine Internetberechtigung und kann daher nichts irgendwohin senden. Keine Werbung, keine Analyse, keine Konten. Ihre Karten bleiben auf dem Gerät und verlassen es nur, wenn Sie sie selbst exportieren.
+Die App hat überhaupt keine Internetberechtigung und kann daher nichts irgendwohin senden. Keine Werbung, keine Analyse, keine Konten. Ihre Karten bleiben auf dem Gerät und verlassen es nur, wenn Sie sie selbst exportieren oder teilen.
 
 Kostenlos und Open Source (GPLv3): https://github.com/petrf22/vernostni-karta

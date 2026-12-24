@@ -73,10 +73,26 @@
     <string name="export_done">Exportación guardada</string>
     <string name="export_failed">Error al exportar</string>
     <string name="import_failed">No se ha podido importar el archivo</string>
+    <string name="share">Compartir</string>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="selected_count">Seleccionadas: %1$d</string>
+    <string name="share_title">Compartir tarjetas</string>
+    <string name="share_notes">Incluir notas</string>
+    <string name="share_send_file">Enviar archivo</string>
+    <string name="share_qr_hint">O escanea este código con el otro teléfono: en esta aplicación, pulsa + en él.</string>
+    <string name="share_qr_too_big">Las tarjetas no caben en un código QR. Envía el archivo o selecciona menos tarjetas.</string>
+    <string name="share_failed">No se han podido compartir las tarjetas</string>
+    <string name="receive_title">Tarjetas recibidas</string>
+    <string name="receive_have">Ya la tienes</string>
+    <string name="receive_add">Añadir</string>
+    <string name="receive_nothing_new">Ya tienes todas las tarjetas</string>
+    <string name="receive_failed">No se han podido guardar las tarjetas</string>
+    <string name="receive_invalid">No se ha podido leer ninguna tarjeta. Puede que el remitente tenga una versión más reciente de la aplicación.</string>
+    <string name="receive_from_backup">Este archivo es una copia de seguridad completa. Aquí solo se añaden las tarjetas; para restaurarlo todo, usa Importar en los ajustes.</string>
     <string name="about_version">Versión %1$s</string>
     <string name="about_license">Licencia: GNU GPL v3.0</string>
     <string name="about_source">Código fuente: github.com/petrf22/vernostni-karta</string>
-    <string name="about_privacy">Esta aplicación no tiene acceso a internet. Tus datos permanecen en este dispositivo y solo salen de él cuando los exportas tú.</string>
+    <string name="about_privacy">Esta aplicación no tiene acceso a internet. Tus datos permanecen en este dispositivo y solo salen de él cuando los exportas o compartes tú.</string>
     <plurals name="locations_count">
         <item quantity="one">%d lugar guardado</item>
         <item quantity="many">%d de lugares guardados</item>
@@ -86,6 +102,11 @@
         <item quantity="one">El archivo contiene %d tarjeta.</item>
         <item quantity="many">El archivo contiene %d de tarjetas.</item>
         <item quantity="other">El archivo contiene %d tarjetas.</item>
+    </plurals>
+    <plurals name="receive_done">
+        <item quantity="one">%d tarjeta añadida</item>
+        <item quantity="many">%d de tarjetas añadidas</item>
+        <item quantity="other">%d tarjetas añadidas</item>
     </plurals>
     <plurals name="import_done">
         <item quantity="one">%d tarjeta importada</item>

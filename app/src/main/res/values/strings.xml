@@ -73,10 +73,26 @@
     <string name="export_done">Export saved</string>
     <string name="export_failed">Export failed</string>
     <string name="import_failed">The file could not be imported</string>
+    <string name="share">Share</string>
+    <string name="select_all">Select all</string>
+    <string name="selected_count">Selected: %1$d</string>
+    <string name="share_title">Share cards</string>
+    <string name="share_notes">Include notes</string>
+    <string name="share_send_file">Send file</string>
+    <string name="share_qr_hint">Or scan this code on the other phone: in this app, tap + there.</string>
+    <string name="share_qr_too_big">The cards do not fit into a QR code. Send the file, or select fewer cards.</string>
+    <string name="share_failed">The cards could not be shared</string>
+    <string name="receive_title">Received cards</string>
+    <string name="receive_have">Already saved</string>
+    <string name="receive_add">Add</string>
+    <string name="receive_nothing_new">You already have all the cards</string>
+    <string name="receive_failed">The cards could not be saved</string>
+    <string name="receive_invalid">No cards could be read. The sender may have a newer version of the app.</string>
+    <string name="receive_from_backup">This file is a complete backup. Only its cards are added here; to restore everything, use Import in the settings.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_license">License: GNU GPL v3.0</string>
     <string name="about_source">Source code: github.com/petrf22/vernostni-karta</string>
-    <string name="about_privacy">This app has no internet access. Your data stays on this device and leaves it only when you export it yourself.</string>
+    <string name="about_privacy">This app has no internet access. Your data stays on this device and leaves it only when you export or share it yourself.</string>
     <plurals name="locations_count">
         <item quantity="one">%d saved location</item>
         <item quantity="other">%d saved locations</item>
@@ -84,6 +100,10 @@
     <plurals name="import_file_cards">
         <item quantity="one">The file contains %d card.</item>
         <item quantity="other">The file contains %d cards.</item>
+    </plurals>
+    <plurals name="receive_done">
+        <item quantity="one">%d card added</item>
+        <item quantity="other">%d cards added</item>
     </plurals>
     <plurals name="import_done">
         <item quantity="one">%d card imported</item>

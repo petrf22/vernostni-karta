@@ -73,10 +73,26 @@
     <string name="export_done">Export salvat</string>
     <string name="export_failed">Exportul a eșuat</string>
     <string name="import_failed">Fișierul nu a putut fi importat</string>
+    <string name="share">Distribuie</string>
+    <string name="select_all">Selectează tot</string>
+    <string name="selected_count">Selectate: %1$d</string>
+    <string name="share_title">Distribuie carduri</string>
+    <string name="share_notes">Include notițele</string>
+    <string name="share_send_file">Trimite fișierul</string>
+    <string name="share_qr_hint">Sau scanează acest cod cu celălalt telefon: în această aplicație, atinge + pe el.</string>
+    <string name="share_qr_too_big">Cardurile nu încap într-un cod QR. Trimite fișierul sau selectează mai puține carduri.</string>
+    <string name="share_failed">Cardurile nu au putut fi distribuite</string>
+    <string name="receive_title">Carduri primite</string>
+    <string name="receive_have">Îl ai deja</string>
+    <string name="receive_add">Adaugă</string>
+    <string name="receive_nothing_new">Ai deja toate cardurile</string>
+    <string name="receive_failed">Cardurile nu au putut fi salvate</string>
+    <string name="receive_invalid">Nu s-a putut citi niciun card. Este posibil ca expeditorul să aibă o versiune mai nouă a aplicației.</string>
+    <string name="receive_from_backup">Acest fișier este o copie de rezervă completă. Aici se adaugă doar cardurile; pentru a restaura totul, folosește Import din setări.</string>
     <string name="about_version">Versiunea %1$s</string>
     <string name="about_license">Licență: GNU GPL v3.0</string>
     <string name="about_source">Cod sursă: github.com/petrf22/vernostni-karta</string>
-    <string name="about_privacy">Această aplicație nu are acces la internet. Datele tale rămân pe acest dispozitiv și îl părăsesc doar atunci când le exporți chiar tu.</string>
+    <string name="about_privacy">Această aplicație nu are acces la internet. Datele tale rămân pe acest dispozitiv și îl părăsesc doar atunci când le exporți sau le distribui chiar tu.</string>
     <plurals name="locations_count">
         <item quantity="one">%d loc salvat</item>
         <item quantity="few">%d locuri salvate</item>
@@ -86,6 +102,11 @@
         <item quantity="one">Fișierul conține %d card.</item>
         <item quantity="few">Fișierul conține %d carduri.</item>
         <item quantity="other">Fișierul conține %d de carduri.</item>
+    </plurals>
+    <plurals name="receive_done">
+        <item quantity="one">%d card adăugat</item>
+        <item quantity="few">%d carduri adăugate</item>
+        <item quantity="other">%d de carduri adăugate</item>
     </plurals>
     <plurals name="import_done">
         <item quantity="one">%d card importat</item>

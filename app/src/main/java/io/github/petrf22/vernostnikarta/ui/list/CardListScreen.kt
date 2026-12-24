@@ -1,7 +1,10 @@
 package io.github.petrf22.vernostnikarta.ui.list
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,14 +21,17 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -78,7 +84,12 @@ private const val MAX_NEARBY = 3
 private const val CARD_ASPECT_RATIO = 1.586f
 
 @Composable
-fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> Unit) {
+fun CardListScreen(
+    onAdd: () -> Unit,
+    onOpen: (Long) -> Unit,
+    onShare: (Set<Long>) -> Unit,
+    onSettings: () -> Unit,
+) {
     val container = appContainer()
     val scope = rememberCoroutineScope()
     val cards by container.repository.cards.collectAsStateWithLifecycle(initialValue = null)
@@ -89,6 +100,18 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
     val locationEnabled by container.settings.locationEnabled.collectAsStateWithLifecycle(initialValue = false)
 
     var query by rememberSaveable { mutableStateOf("") }
+
+    // Picking cards to share.
+    var selecting by rememberSaveable { mutableStateOf(false) }
+    var selected by rememberSaveable { mutableStateOf(emptySet<Long>()) }
+    fun stopSelecting() {
+        selecting = false
+        selected = emptySet()
+    }
+    fun openOrToggle(id: Long) {
+        if (selecting) selected = if (id in selected) selected - id else selected + id else onOpen(id)
+    }
+    BackHandler(enabled = selecting) { stopSelecting() }
 
     // Local copy of the list in the custom order, so that dragging feels instant; the database follows when the drag ends.
     var ordered by remember { mutableStateOf(emptyList<CardEntity>()) }
@@ -126,9 +149,28 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (selecting) {
+                val visible = filterCards(ordered, query).map { it.id }
+                SelectionBar(
+                    count = selected.size,
+                    onClose = { stopSelecting() },
+                    onSelectAll = {
+                        selected = if (selected.containsAll(visible)) selected - visible.toSet() else selected + visible
+                    },
+                    onShare = {
+                        val ids = selected
+                        stopSelecting()
+                        onShare(ids)
+                    },
+                )
+            } else TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    if (cards?.isNotEmpty() == true) {
+                        IconButton(onClick = { selecting = true }) {
+                            Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share))
+                        }
+                    }
                     IconButton(onClick = onSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings))
                     }
@@ -136,7 +178,7 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
+            if (!selecting) FloatingActionButton(onClick = onAdd) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add_card))
             }
         },
@@ -179,10 +221,15 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
             ) {
                 if (searching) {
                     items(filtered, key = { it.id }) { card ->
-                        CardTile(card, currentLayout, onClick = { onOpen(card.id) })
+                        CardTile(
+                            card = card,
+                            layout = currentLayout,
+                            onClick = { openOrToggle(card.id) },
+                            selected = if (selecting) card.id in selected else null,
+                        )
                     }
                 } else {
-                    if (nearby.isNotEmpty()) {
+                    if (nearby.isNotEmpty() && !selecting) {
                         item(key = "header-nearby", span = { GridItemSpan(maxLineSpan) }) {
                             SectionHeader(stringResource(R.string.nearby))
                         }
@@ -202,10 +249,11 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
                             CardTile(
                                 card = card,
                                 layout = currentLayout,
-                                onClick = { onOpen(card.id) },
+                                onClick = { openOrToggle(card.id) },
+                                selected = if (selecting) card.id in selected else null,
                                 lifted = isDragging,
                                 modifier = Modifier.longPressDraggableHandle(
-                                    enabled = currentSort == CardSort.CUSTOM,
+                                    enabled = currentSort == CardSort.CUSTOM && !selecting,
                                     onDragStarted = { dragging = true },
                                     onDragStopped = {
                                         val ids = ordered.map { it.id }
@@ -222,6 +270,24 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
             }
         }
     }
+}
+
+@Composable
+private fun SelectionBar(count: Int, onClose: () -> Unit, onSelectAll: () -> Unit, onShare: () -> Unit) {
+    TopAppBar(
+        title = { Text(stringResource(R.string.selected_count, count), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        navigationIcon = {
+            IconButton(onClick = onClose) {
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cancel))
+            }
+        },
+        actions = {
+            TextButton(onClick = onSelectAll) { Text(stringResource(R.string.select_all)) }
+            IconButton(onClick = onShare, enabled = count > 0) {
+                Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.share))
+            }
+        },
+    )
 }
 
 @StringRes
@@ -356,6 +422,7 @@ private fun EmptyState(text: String) {
     }
 }
 
+/** @param selected null = the list is not in the selection mode */
 @Composable
 private fun CardTile(
     card: CardEntity,
@@ -363,16 +430,51 @@ private fun CardTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     lifted: Boolean = false,
+    selected: Boolean? = null,
 ) {
+    Box(modifier) {
+        CardSurface(card, layout, onClick, lifted, selected)
+        if (selected != null) {
+            SelectionMark(
+                selected,
+                Modifier
+                    .align(if (layout == CardLayout.TILES) Alignment.TopEnd else Alignment.CenterEnd)
+                    .padding(10.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SelectionMark(selected: Boolean, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .size(24.dp)
+            .background(if (selected) scheme.primary else scheme.surface, CircleShape)
+            .border(2.dp, if (selected) scheme.onPrimary else scheme.outline, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(Icons.Filled.Check, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun CardSurface(card: CardEntity, layout: CardLayout, onClick: () -> Unit, lifted: Boolean, selected: Boolean?) {
     val color = Color(card.color)
+    // Keeps the text clear of the selection mark.
+    val markSpace = if (selected != null) 28.dp else 0.dp
     Surface(
         onClick = onClick,
         color = color,
         contentColor = contentColorOn(color),
         shape = RoundedCornerShape(if (layout == CardLayout.COMPACT) 12.dp else 16.dp),
         shadowElevation = if (lifted) 10.dp else 2.dp,
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
+            .semantics { if (selected != null) this.selected = selected }
             .then(
                 when (layout) {
                     CardLayout.LIST -> Modifier.heightIn(min = 76.dp)
@@ -383,7 +485,7 @@ private fun CardTile(
     ) {
         when (layout) {
             CardLayout.COMPACT -> Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp + markSpace, top = 8.dp, bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -392,7 +494,7 @@ private fun CardTile(
             }
 
             CardLayout.LIST -> Column(
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp + markSpace, top = 14.dp, bottom = 14.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
                 CardName(card)
@@ -400,7 +502,7 @@ private fun CardTile(
             }
 
             CardLayout.TILES -> Column(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.padding(start = 14.dp, end = 14.dp + markSpace, top = 10.dp, bottom = 10.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
                 CardName(card, maxLines = 2)

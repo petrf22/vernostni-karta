@@ -6,6 +6,8 @@ import io.github.petrf22.vernostnikarta.backup.BackupCodec
 import io.github.petrf22.vernostnikarta.backup.BackupUsage
 import io.github.petrf22.vernostnikarta.barcode.CodeFormat
 import io.github.petrf22.vernostnikarta.ui.DEFAULT_CARD_COLOR
+import io.github.petrf22.vernostnikarta.share.ShareCard
+import io.github.petrf22.vernostnikarta.share.ShareMerge
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
@@ -125,6 +127,30 @@ class CardRepository(private val db: AppDatabase) {
             dao.trimUsages(cardId, MAX_USAGES_PER_CARD)
         }
         cards.size
+    }
+
+    /**
+     * Appends cards received from somebody else. Cards the user already has stay untouched.
+     * @return number of added cards
+     */
+    suspend fun addShared(cards: List<ShareCard>, now: Long = System.currentTimeMillis()): Int = db.withTransaction {
+        val firstPosition = (dao.maxPosition() ?: -1) + 1
+        val fresh = ShareMerge.newIndices(dao.getCards(), cards).map { cards[it] }
+        fresh.forEachIndexed { index, item ->
+            dao.insertCard(
+                CardEntity(
+                    uuid = item.uuid.ifBlank { UUID.randomUUID().toString() },
+                    name = item.name,
+                    note = item.note,
+                    code = item.code,
+                    format = item.barcodeFormat,
+                    color = BackupCodec.hexToColor(item.color) ?: DEFAULT_CARD_COLOR,
+                    position = firstPosition + index,
+                    createdAt = now,
+                ),
+            )
+        }
+        fresh.size
     }
 
     companion object {

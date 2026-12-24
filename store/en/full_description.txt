@@ -5,8 +5,9 @@ Leave the stack of plastic cards at home. Loyalty Card keeps all your store card
 • Search the list and arrange the cards by drag and drop.
 • Nearby (optional, off by default): offers first the cards you use near your current position. The location stays on the device.
 • Back up and restore everything as a file (export and import).
+• Share one or more cards with your family as a file or a QR code.
 
 PRIVATE BY DESIGN
-The app has no internet permission at all, so it cannot send anything anywhere. There are no ads, no analytics and no accounts. Your cards stay on your device and leave it only when you export them yourself.
+The app has no internet permission at all, so it cannot send anything anywhere. There are no ads, no analytics and no accounts. Your cards stay on your device and leave it only when you export or share them yourself.
 
 Free and open source (GPLv3): https://github.com/petrf22/vernostni-karta

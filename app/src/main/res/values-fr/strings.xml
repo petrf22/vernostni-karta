@@ -73,10 +73,26 @@
     <string name="export_done">Export enregistré</string>
     <string name="export_failed">Échec de l’export</string>
     <string name="import_failed">Impossible d’importer le fichier</string>
+    <string name="share">Partager</string>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="selected_count">Sélection : %1$d</string>
+    <string name="share_title">Partager des cartes</string>
+    <string name="share_notes">Inclure les notes</string>
+    <string name="share_send_file">Envoyer le fichier</string>
+    <string name="share_qr_hint">Ou scannez ce code avec l’autre téléphone : dans cette application, appuyez-y sur +.</string>
+    <string name="share_qr_too_big">Les cartes ne tiennent pas dans un QR code. Envoyez le fichier ou sélectionnez moins de cartes.</string>
+    <string name="share_failed">Impossible de partager les cartes</string>
+    <string name="receive_title">Cartes reçues</string>
+    <string name="receive_have">Déjà enregistrée</string>
+    <string name="receive_add">Ajouter</string>
+    <string name="receive_nothing_new">Vous avez déjà toutes les cartes</string>
+    <string name="receive_failed">Impossible d’enregistrer les cartes</string>
+    <string name="receive_invalid">Aucune carte n’a pu être lue. L’expéditeur a peut-être une version plus récente de l’application.</string>
+    <string name="receive_from_backup">Ce fichier est une sauvegarde complète. Seules les cartes sont ajoutées ici ; pour tout restaurer, utilisez Importer dans les paramètres.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_license">Licence : GNU GPL v3.0</string>
     <string name="about_source">Code source : github.com/petrf22/vernostni-karta</string>
-    <string name="about_privacy">Cette application n’a pas accès à Internet. Vos données restent sur cet appareil et ne le quittent que lorsque vous les exportez vous-même.</string>
+    <string name="about_privacy">Cette application n’a pas accès à Internet. Vos données restent sur cet appareil et ne le quittent que lorsque vous les exportez ou les partagez vous-même.</string>
     <plurals name="locations_count">
         <item quantity="one">%d lieu enregistré</item>
         <item quantity="many">%d de lieux enregistrés</item>
@@ -86,6 +102,11 @@
         <item quantity="one">Le fichier contient %d carte.</item>
         <item quantity="many">Le fichier contient %d de cartes.</item>
         <item quantity="other">Le fichier contient %d cartes.</item>
+    </plurals>
+    <plurals name="receive_done">
+        <item quantity="one">%d carte ajoutée</item>
+        <item quantity="many">%d de cartes ajoutées</item>
+        <item quantity="other">%d cartes ajoutées</item>
     </plurals>
     <plurals name="import_done">
         <item quantity="one">%d carte importée</item>

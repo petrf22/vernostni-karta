@@ -5,8 +5,9 @@ Hagyja otthon a műanyag kártyák halmát. A Törzskártya a telefonjában tart
 • Keresés a listában és a kártyák sorrendjének módosítása húzással.
 • A közelben (opcionális, alapból kikapcsolva): elöl kínálja azokat a kártyákat, amelyeket a jelenlegi helyzete közelében használ. A helyadat az eszközön marad.
 • Minden adat mentése és visszaállítása fájlba (export és import).
+• Egy vagy több kártya megosztása a családdal fájlként vagy QR-kóddal.
 
 ALAPBÓL PRIVÁT
-Az alkalmazásnak egyáltalán nincs internet-engedélye, ezért semmit nem tud sehová elküldeni. Nincsenek hirdetések, elemzések és fiókok. A kártyái az eszközén maradnak, és csak akkor hagyják el, ha Ön exportálja őket.
+Az alkalmazásnak egyáltalán nincs internet-engedélye, ezért semmit nem tud sehová elküldeni. Nincsenek hirdetések, elemzések és fiókok. A kártyái az eszközén maradnak, és csak akkor hagyják el, ha Ön exportálja vagy megosztja őket.
 
 Ingyenes és nyílt forráskódú (GPLv3): https://github.com/petrf22/vernostni-karta

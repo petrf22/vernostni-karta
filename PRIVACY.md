@@ -28,6 +28,12 @@ App / Aplikace: **Loyalty Card / Věrnostní karta** (`io.github.petrf22.vernost
   feature off at any time.
 - **Export / import:** a backup file is created only when you choose "export" and is saved where
   you choose. What happens to that file afterwards is up to you.
+- **Sharing cards:** only when you choose "share", the app shows the selected cards as a QR code or
+  hands a file with them to the app you pick (that app then delivers it under its own rules). It
+  contains the name, number, code type, color and an internal card identifier (not in the QR code);
+  the note only if you turn that on. It never contains places, usage counts or settings. A copy of
+  the shared file stays in the app's private cache and is deleted at a later sharing, once it is
+  more than a day old. Received cards are saved only after you confirm them.
 - Uninstalling the app deletes all its data.
 
 The app is free and open source (GPLv3): https://github.com/petrf22/vernostni-karta
@@ -57,6 +63,12 @@ Questions or concerns: please open an issue at https://github.com/petrf22/vernos
   součástí exportního souboru, pokud ho vytvoříte, a funkci můžete kdykoli vypnout.
 - **Export / import:** záložní soubor vzniká jen tehdy, když zvolíte „export“, a uloží se tam, kam
   určíte. Co se se souborem stane potom, je na vás.
+- **Sdílení karet:** jen když zvolíte „sdílet“, aplikace zobrazí vybrané karty jako QR kód nebo
+  předá soubor s nimi aplikaci, kterou vyberete (ta ho pak doručí podle svých pravidel). Obsahuje
+  název, číslo, typ kódu, barvu a interní identifikátor karty (ten v QR kódu není); poznámku jen
+  tehdy, když to zapnete. Nikdy neobsahuje místa, počty použití ani nastavení. Kopie sdíleného
+  souboru zůstává v soukromé mezipaměti aplikace a smaže se při některém dalším sdílení, jakmile je
+  starší než jeden den. Přijaté karty se uloží až po vašem potvrzení.
 - Odinstalováním aplikace se všechna její data smažou.
 
 Aplikace je zdarma a open source (GPLv3): https://github.com/petrf22/vernostni-karta
