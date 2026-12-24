@@ -8,6 +8,15 @@
     <string name="settings">Settings</string>
     <string name="nearby">Nearby</string>
     <string name="all_cards">All cards</string>
+    <string name="sort">Sort</string>
+    <string name="sort_custom">Custom order</string>
+    <string name="sort_name">By name</string>
+    <string name="sort_most_used">Most used</string>
+    <string name="sort_recent">Recently viewed</string>
+    <string name="layout">Card view</string>
+    <string name="layout_list">Large cards</string>
+    <string name="layout_compact">Compact</string>
+    <string name="layout_tiles">Tiles</string>
     <string name="no_cards">No cards yet.\nTap + to add your first card.</string>
     <string name="no_results">Nothing found</string>
     <string name="scan_title">Scan card</string>

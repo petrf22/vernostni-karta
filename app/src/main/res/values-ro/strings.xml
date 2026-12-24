@@ -8,6 +8,15 @@
     <string name="settings">Setări</string>
     <string name="nearby">În apropiere</string>
     <string name="all_cards">Toate cardurile</string>
+    <string name="sort">Sortează</string>
+    <string name="sort_custom">Ordine proprie</string>
+    <string name="sort_name">Alfabetic</string>
+    <string name="sort_most_used">Cele mai folosite</string>
+    <string name="sort_recent">Vizualizate recent</string>
+    <string name="layout">Afișarea cardurilor</string>
+    <string name="layout_list">Carduri mari</string>
+    <string name="layout_compact">Compact</string>
+    <string name="layout_tiles">Dale</string>
     <string name="no_cards">Încă nu există niciun card.\nAdaugă primul cu butonul +.</string>
     <string name="no_results">Nimic găsit</string>
     <string name="scan_title">Scanează cardul</string>

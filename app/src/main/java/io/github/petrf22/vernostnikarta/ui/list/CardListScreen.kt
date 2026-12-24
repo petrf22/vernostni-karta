@@ -1,23 +1,33 @@
 package io.github.petrf22.vernostnikarta.ui.list
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +36,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,10 +46,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -54,9 +70,12 @@ import io.github.petrf22.vernostnikarta.ui.appContainer
 import io.github.petrf22.vernostnikarta.ui.contentColorOn
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.rememberReorderableLazyListState
+import sh.calvin.reorderable.rememberReorderableLazyGridState
 
 private const val MAX_NEARBY = 3
+
+/** A plastic card (ISO/IEC 7810 ID-1). */
+private const val CARD_ASPECT_RATIO = 1.586f
 
 @Composable
 fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> Unit) {
@@ -64,11 +83,14 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
     val scope = rememberCoroutineScope()
     val cards by container.repository.cards.collectAsStateWithLifecycle(initialValue = null)
     val usages by container.repository.usages.collectAsStateWithLifecycle(initialValue = emptyList())
+    val sort by container.settings.cardSort.collectAsStateWithLifecycle(initialValue = null)
+    val layout by container.settings.cardLayout.collectAsStateWithLifecycle(initialValue = null)
+    val locale = LocalConfiguration.current.locales[0]
     val locationEnabled by container.settings.locationEnabled.collectAsStateWithLifecycle(initialValue = false)
 
     var query by rememberSaveable { mutableStateOf("") }
 
-    // Local copy of the list so that dragging feels instant; the database follows when the drag ends.
+    // Local copy of the list in the custom order, so that dragging feels instant; the database follows when the drag ends.
     var ordered by remember { mutableStateOf(emptyList<CardEntity>()) }
     var dragging by remember { mutableStateOf(false) }
     LaunchedEffect(cards) { if (!dragging) ordered = cards.orEmpty() }
@@ -85,8 +107,16 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
             .take(MAX_NEARBY)
     }
 
-    val listState = rememberLazyListState()
-    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+    val listState = rememberLazyGridState()
+    // The location arrives after the list; the grid would keep its first item in place and leave the
+    // new "Nearby" section scrolled out above it.
+    val wasAtTop = remember(nearby) {
+        Snapshot.withoutReadObservation {
+            listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        }
+    }
+    LaunchedEffect(nearby) { if (wasAtTop) listState.requestScrollToItem(0) }
+    val reorderState = rememberReorderableLazyGridState(listState) { from, to ->
         val fromIndex = ordered.indexOfFirst { it.id == from.key }
         val toIndex = ordered.indexOfFirst { it.id == to.key }
         if (fromIndex >= 0 && toIndex >= 0) {
@@ -120,6 +150,10 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
                 EmptyState(stringResource(R.string.no_cards))
                 return@Column
             }
+            val currentSort = sort ?: return@Column
+            val currentLayout = layout ?: return@Column
+            // The first frame after returning here; an empty grid would lose the scroll position.
+            if (ordered.isEmpty()) return@Column
             SearchField(
                 query = query,
                 onQueryChange = { query = it },
@@ -133,31 +167,45 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
                 EmptyState(stringResource(R.string.no_results))
                 return@Column
             }
-            LazyColumn(
+            val sorted = remember(ordered, currentSort, locale) { sortCards(ordered, currentSort, locale) }
+            val spacing = if (currentLayout == CardLayout.COMPACT) 6.dp else 10.dp
+            LazyVerticalGrid(
+                columns = if (currentLayout == CardLayout.TILES) GridCells.Adaptive(150.dp) else GridCells.Fixed(1),
                 state = listState,
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(spacing),
+                horizontalArrangement = Arrangement.spacedBy(spacing),
                 modifier = Modifier.fillMaxSize(),
             ) {
                 if (searching) {
                     items(filtered, key = { it.id }) { card ->
-                        CardTile(card, onClick = { onOpen(card.id) })
+                        CardTile(card, currentLayout, onClick = { onOpen(card.id) })
                     }
                 } else {
                     if (nearby.isNotEmpty()) {
-                        item(key = "header-nearby") { SectionHeader(stringResource(R.string.nearby)) }
-                        items(nearby, key = { "nearby-${it.id}" }) { card ->
-                            CardTile(card, onClick = { onOpen(card.id) })
+                        item(key = "header-nearby", span = { GridItemSpan(maxLineSpan) }) {
+                            SectionHeader(stringResource(R.string.nearby))
                         }
-                        item(key = "header-all") { SectionHeader(stringResource(R.string.all_cards)) }
+                        items(nearby, key = { "nearby-${it.id}" }) { card ->
+                            CardTile(card, currentLayout, onClick = { onOpen(card.id) })
+                        }
                     }
-                    items(ordered, key = { it.id }) { card ->
+                    item(key = "header-all", span = { GridItemSpan(maxLineSpan) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            SectionHeader(stringResource(R.string.all_cards), Modifier.weight(1f))
+                            SortMenu(currentSort) { scope.launch { container.settings.setCardSort(it) } }
+                            LayoutMenu(currentLayout) { scope.launch { container.settings.setCardLayout(it) } }
+                        }
+                    }
+                    items(sorted, key = { it.id }) { card ->
                         ReorderableItem(reorderState, key = card.id) { isDragging ->
                             CardTile(
                                 card = card,
+                                layout = currentLayout,
                                 onClick = { onOpen(card.id) },
                                 lifted = isDragging,
                                 modifier = Modifier.longPressDraggableHandle(
+                                    enabled = currentSort == CardSort.CUSTOM,
                                     onDragStarted = { dragging = true },
                                     onDragStopped = {
                                         val ids = ordered.map { it.id }
@@ -171,6 +219,90 @@ fun CardListScreen(onAdd: () -> Unit, onOpen: (Long) -> Unit, onSettings: () -> 
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@StringRes
+private fun CardSort.label(): Int = when (this) {
+    CardSort.CUSTOM -> R.string.sort_custom
+    CardSort.NAME -> R.string.sort_name
+    CardSort.MOST_USED -> R.string.sort_most_used
+    CardSort.RECENT -> R.string.sort_recent
+}
+
+@StringRes
+private fun CardLayout.label(): Int = when (this) {
+    CardLayout.LIST -> R.string.layout_list
+    CardLayout.COMPACT -> R.string.layout_compact
+    CardLayout.TILES -> R.string.layout_tiles
+}
+
+@DrawableRes
+private fun CardLayout.icon(): Int = when (this) {
+    CardLayout.LIST -> R.drawable.ic_layout_list
+    CardLayout.COMPACT -> R.drawable.ic_layout_compact
+    CardLayout.TILES -> R.drawable.ic_layout_tiles
+}
+
+@Composable
+private fun SortMenu(current: CardSort, onPick: (CardSort) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { expanded = true }) {
+            Icon(
+                painterResource(R.drawable.ic_sort),
+                contentDescription = stringResource(R.string.sort),
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(20.dp),
+            )
+            Text(stringResource(current.label()))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            CardSort.entries.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(item.label())) },
+                    trailingIcon = if (item == current) {
+                        { Icon(Icons.Filled.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.semantics { selected = item == current },
+                    onClick = {
+                        expanded = false
+                        onPick(item)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LayoutMenu(current: CardLayout, onPick: (CardLayout) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(painterResource(current.icon()), contentDescription = stringResource(R.string.layout))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            CardLayout.entries.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(item.label())) },
+                    leadingIcon = { Icon(painterResource(item.icon()), contentDescription = null) },
+                    trailingIcon = if (item == current) {
+                        { Icon(Icons.Filled.Check, contentDescription = null) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.semantics { selected = item == current },
+                    onClick = {
+                        expanded = false
+                        onPick(item)
+                    },
+                )
             }
         }
     }
@@ -198,12 +330,12 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, modifier
 }
 
 @Composable
-private fun SectionHeader(text: String) {
+private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+        modifier = modifier.padding(top = 4.dp, start = 4.dp),
     )
 }
 
@@ -227,6 +359,7 @@ private fun EmptyState(text: String) {
 @Composable
 private fun CardTile(
     card: CardEntity,
+    layout: CardLayout,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     lifted: Boolean = false,
@@ -236,31 +369,66 @@ private fun CardTile(
         onClick = onClick,
         color = color,
         contentColor = contentColorOn(color),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(if (layout == CardLayout.COMPACT) 12.dp else 16.dp),
         shadowElevation = if (lifted) 10.dp else 2.dp,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 76.dp),
+            .then(
+                when (layout) {
+                    CardLayout.LIST -> Modifier.heightIn(min = 76.dp)
+                    CardLayout.COMPACT -> Modifier.heightIn(min = 48.dp)
+                    CardLayout.TILES -> Modifier.aspectRatio(CARD_ASPECT_RATIO)
+                },
+            ),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = card.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (card.note.isNotBlank()) {
-                Text(
-                    text = card.note,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        when (layout) {
+            CardLayout.COMPACT -> Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CardName(card, Modifier.weight(1f))
+                if (card.note.isNotBlank()) CardNote(card, Modifier.weight(1f, fill = false))
+            }
+
+            CardLayout.LIST -> Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                CardName(card)
+                if (card.note.isNotBlank()) CardNote(card)
+            }
+
+            CardLayout.TILES -> Column(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                CardName(card, maxLines = 2)
+                if (card.note.isNotBlank()) CardNote(card)
             }
         }
     }
+}
+
+@Composable
+private fun CardName(card: CardEntity, modifier: Modifier = Modifier, maxLines: Int = 1) {
+    Text(
+        text = card.name,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CardNote(card: CardEntity, modifier: Modifier = Modifier) {
+    Text(
+        text = card.note,
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }

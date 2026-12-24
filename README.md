@@ -8,7 +8,9 @@ ho ukážete na displeji. **Aplikace nemá přístup k internetu a nikam neodes�
 ## Co umí
 
 - **Seznam karet** s rychlým hledáním podle názvu obchodu (bez ohledu na velikost písmen
-  a diakritiku), přidání tlačítkem **+**, pořadí změníte přetažením (dlouhý stisk).
+  a diakritiku), přidání tlačítkem **+**. Karty seřadíte podle abecedy, počtu použití, naposledy zobrazených,
+  nebo po svém přetažením (dlouhý stisk).
+- **Tři zobrazení seznamu** – velké karty, kompaktní řádky a dlaždice.
 - **Skenování** fotoaparátem, načtení kódu z obrázku nebo ruční zadání. Podporované kódy:
   QR, Aztec, Data Matrix, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF, Codabar.
 - **Karta vypadá jako karta** – zaoblené rohy, barva obchodu (u známých řetězců se předvyplní,

@@ -8,6 +8,15 @@
     <string name="settings">Nastavení</string>
     <string name="nearby">Poblíž</string>
     <string name="all_cards">Všechny karty</string>
+    <string name="sort">Seřadit</string>
+    <string name="sort_custom">Vlastní pořadí</string>
+    <string name="sort_name">Podle abecedy</string>
+    <string name="sort_most_used">Nejpoužívanější</string>
+    <string name="sort_recent">Nedávno zobrazené</string>
+    <string name="layout">Zobrazení karet</string>
+    <string name="layout_list">Velké karty</string>
+    <string name="layout_compact">Kompaktní</string>
+    <string name="layout_tiles">Dlaždice</string>
     <string name="no_cards">Zatím tu nejsou žádné karty.\nPrvní přidáte tlačítkem +.</string>
     <string name="no_results">Nic nenalezeno</string>
     <string name="scan_title">Naskenovat kartu</string>

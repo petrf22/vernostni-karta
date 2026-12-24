@@ -6,6 +6,12 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/), verze po
 [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md). Nové změny zapisuj do sekce `[Nezveřejněno]`,
 každou položku na jeden řádek.
 
+## [Nezveřejněno]
+
+### Přidáno
+- Třídění sekce „Všechny karty“ podle abecedy, počtu použití a nedávno zobrazených; vlastní pořadí přetažením zůstává
+- Volba zobrazení seznamu: velké karty, kompaktní nebo dlaždice
+
 ## [1.0.1] – 2026-12-23
 
 ### Změněno

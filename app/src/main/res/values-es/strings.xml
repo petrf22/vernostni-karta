@@ -8,6 +8,15 @@
     <string name="settings">Ajustes</string>
     <string name="nearby">Cerca</string>
     <string name="all_cards">Todas las tarjetas</string>
+    <string name="sort">Ordenar</string>
+    <string name="sort_custom">Orden propio</string>
+    <string name="sort_name">Alfabético</string>
+    <string name="sort_most_used">Más usadas</string>
+    <string name="sort_recent">Vistas recientemente</string>
+    <string name="layout">Vista de tarjetas</string>
+    <string name="layout_list">Tarjetas grandes</string>
+    <string name="layout_compact">Compacta</string>
+    <string name="layout_tiles">Mosaico</string>
     <string name="no_cards">Aún no hay tarjetas.\nPulsa + para añadir la primera.</string>
     <string name="no_results">No se ha encontrado nada</string>
     <string name="scan_title">Escanear tarjeta</string>

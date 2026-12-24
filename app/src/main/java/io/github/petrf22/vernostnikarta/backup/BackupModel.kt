@@ -21,6 +21,10 @@ data class BackupFile(
 data class BackupSettings(
     val locationEnabled: Boolean = false,
     val maxBrightness: Boolean = true,
+    /** Name of a CardSort; null in files from versions that did not have it. */
+    val cardSort: String? = null,
+    /** Name of a CardLayout; null in files from versions that did not have it. */
+    val cardLayout: String? = null,
 )
 
 @Serializable
